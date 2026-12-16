@@ -4,7 +4,7 @@
 <p align="center"><strong>Closing the Loop for Whole-House Reconstruction and Generation</strong></p>
 
 <p align="center">
-  <a href="https://scholar.google.com/citations?user=fLcVZKkAAAAJ&amp;hl=zh-CN">Jinrang Jia&thinsp;<sup>↗</sup></a> &nbsp;·&nbsp; <a href="https://traffic-x.github.io/">Yifeng Shi<sup>†</sup>&thinsp;<sup>↗</sup></a> &nbsp;·&nbsp; <a href="https://scholar.google.com/citations?user=fC_uBVsAAAAJ&amp;hl=zh-CN">Zhenjia Li&thinsp;<sup>↗</sup></a> &nbsp;·&nbsp; Mingwei Xing &nbsp;·&nbsp; <a href="https://scholar.google.com/citations?user=IX_j3OEAAAAJ&amp;hl=zh-CN">Xinliang Wang&thinsp;<sup>↗</sup></a><br>
+  <a href="https://scholar.google.com/citations?user=fLcVZKkAAAAJ&amp;hl=zh-CN">Jinrang Jia&thinsp;<sup>↗</sup></a> &nbsp;·&nbsp; <a href="https://traffic-x.github.io/">Yifeng Shi<sup>†</sup>&thinsp;<sup>↗</sup></a> &nbsp;·&nbsp; <a href="https://scholar.google.com/citations?user=fC_uBVsAAAAJ&amp;hl=zh-CN">Zhenjia Li&thinsp;<sup>↗</sup></a> &nbsp;·&nbsp; <a href="https://scholar.google.com/citations?hl=zh-CN&amp;user=uZA95JUAAAAJ">Mingwei Xing&thinsp;<sup>↗</sup></a> &nbsp;·&nbsp; <a href="https://scholar.google.com/citations?user=IX_j3OEAAAAJ&amp;hl=zh-CN">Xinliang Wang&thinsp;<sup>↗</sup></a><br>
   <strong>KE Holdings Inc.</strong><br>
   <sup>†</sup> Corresponding author
 </p>
