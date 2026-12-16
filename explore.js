@@ -180,10 +180,9 @@
    keys.push(scene+"-"+(cloud?right:method)+suffix)
   }
 
-  $("#heightMode").hidden=true;
   message(view==="gs"?"Loading walkthrough…":"Loading home…");
   try{
-   const [info,...files]=await Promise.all([request(scene+".json?v=4"),...keys.map(k=>gpu.has(k)?null:request(k))]);
+   const [info,...files]=await Promise.all([request(scene+".json?v=7"),...keys.map(k=>gpu.has(k)?null:request(k))]);
    if(id!==revision)return;
    if(!shader)init();
    for(const [k,o] of gpu)if(!keys.includes(k)){
@@ -196,7 +195,6 @@
    $("#labels").hidden=!dual;
    $("#labels b+b").textContent=(view==="structure"?layouts:methods)[method];
    $("#legend").innerHTML=categories().map(k=>'<button aria-pressed="true" data-layer="'+k+'"><i style="background:'+palette[k][1]+'"></i>'+palette[k][0]+'</button>').join("");
-   $("#heightMode").hidden=!usesFootprints();
    updateCaption();
    message("");invalidate()
   }catch(e){if(id===revision){console.error(e);message(e.message.startsWith("WebGL")?e.message:"Could not load this view. Select a home to retry.")}}
@@ -204,20 +202,18 @@
  function usesFootprints(){
   return view==="structure"&&dual&&(method==="room"||method==="poly")
  }
- const heights=$("#heights");
  function updateCaption(){
   let caption;
   if(view==="structure"){
    if(usesFootprints()){
     const rooms=data.info[method];
-    const [low,high]=heights.value==="fit"?data.info.depthPlanes:[rooms.rooms[0][0][2],rooms.ceilings[0]];
-    caption="DA3-Giant cloud · 2D footprint extruded to "+(high-low).toFixed(2)+" m for display"
+    const low=rooms.rooms[0][0][2],high=rooms.ceilings[0];
+    caption="DA3-Giant cloud · Evaluation height "+(high-low).toFixed(3)+" m"
    }else caption=!dual?"PanoWorld predictions":method==="nadir"?"NadirFloorNet footprints on a shared cloud":"PanoWorld and DA3-Giant point clouds"
   }else if(view==="points")caption=dual?"Shared point size · 25 mm voxel grid":"25 mm voxel grid";
   else caption=view==="white"?"Assembled from predicted geometry":"WASD move · Q/E down/up · Shift faster";
   $("#modeInfo").textContent=caption
  }
- heights.onchange=()=>{updateCaption();invalidate()};
  function configure(){
   all("#modes button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.view===view));
   all("#homes button").forEach((b,i)=>b.setAttribute("aria-pressed",i===scene));
@@ -236,7 +232,7 @@
   menu.hidden=!dual;
   load()
  }
- function lines(o,u,v,x,y,s,dpr,planes){
+ function lines(o,u,v,x,y,s,dpr){
   const proj=p=>[x+s*(p[0]*u[0]+p[1]*u[1]),y-s*(p[0]*v[0]+p[1]*v[1]+p[2]*v[2])];
   for(const k of categories()){
    if(muted.has(k))continue;
@@ -251,9 +247,9 @@
      ctx.globalAlpha={sides:.6,floor:.82,ceiling:1}[layer];
      ctx.beginPath();
      rooms.forEach((ring,i)=>{
-      const upper=planes?.[1]??o.ceilings[i];
+      const upper=o.ceilings[i];
       ring.forEach((p,j)=>{
-       const lo=proj(planes?[p[0],p[1],planes[0]]:p),hi=proj([p[0],p[1],upper]);
+       const lo=proj(p),hi=proj([p[0],p[1],upper]);
        if(layer==="sides"){ctx.moveTo(...lo);ctx.lineTo(...hi)}
        else{
         const pt=layer==="floor"?lo:hi;
@@ -327,7 +323,7 @@
    else gl.drawArrays(gl.POINTS,0,(view==="structure"||fullCloud.checked)?o.n:o.cut);
    if(mode===2){
     ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
-    lines(data.info[i?method:"ours"],u,v,x+w*(.5+px),y+h*(.5-py),s,dpr,i&&usesFootprints()&&heights.value==="fit"?data.info.depthPlanes:null);ctx.restore()
+    lines(data.info[i?method:"ours"],u,v,x+w*(.5+px),y+h*(.5-py),s,dpr);ctx.restore()
    }
   })
  }
@@ -393,7 +389,7 @@
  };
  all("#homes button").forEach((b,i)=>{
   b.onclick=()=>{scene=i;reset();configure()};
-  request(i+".json?v=4").then(o=>{
+  request(i+".json?v=7").then(o=>{
    const [w,h]=o.span;
    const polygons=o.ours.rooms.map(r=>'<polygon points="'+r.map(p=>p[0]+','+(-p[1])).join(" ")+'"/>').join("");
    b.insertAdjacentHTML("afterbegin",'<svg aria-hidden="true" viewBox="'+[-w/2-.3,-h/2-.3,w+.6,h+.6].join(" ")+'" stroke="currentColor" stroke-width=".32" fill="currentColor" fill-opacity=".12">'+polygons+'</svg>')

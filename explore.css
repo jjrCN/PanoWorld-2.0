@@ -75,10 +75,23 @@
  #actions button{order:2}
 }
 
-#heightMode{display:flex;align-items:center;gap:12px;justify-content:center;background:#eff5f3;color:var(--teal);padding:7px 10px}
-#heightMode select{min-height:32px;padding:5px 10px;border-color:#c5d9d5}
 
 #lab button,#lab select{scroll-margin-top:20px}
 #lab #nextView{color:var(--teal);background:#e1efeb}
 #lab #nextView:hover{background:#cbe5df}
 #lab #nextView span{font-size:17px;line-height:1}
+
+#previewNotes{border-top:1px solid var(--line);padding-top:14px}
+#previewNotes summary{font-weight:600;padding:4px 0}
+.previewGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 5%;margin:22px 0}
+.previewGrid h3{font-size:18px;line-height:1.3;letter-spacing:-.025em;color:var(--ink);margin:0 0 10px}
+.previewGrid strong,.previewGrid b,.previewFoot strong{font-weight:600;color:var(--ink)}
+.previewGrid dl{display:block;border:0;padding:0;margin:0}
+.previewGrid dt,.previewGrid dd{font:inherit;letter-spacing:normal}
+.previewGrid dl div{display:grid;grid-template-columns:45% 1fr;gap:6px;padding:4px 0;border-bottom:1px solid var(--line)}
+.previewGrid dd{margin:0;font-weight:500;color:var(--teal)}
+#reconstruction #previewNotes .previewFoot{max-width:none;margin:0;padding:15px 18px;border-radius:10px;background:#e9efec}
+@media(max-width:760px){
+ .previewGrid{grid-template-columns:1fr;gap:20px}
+ .previewGrid>div+div{border-top:1px solid var(--line);padding-top:18px}
+}

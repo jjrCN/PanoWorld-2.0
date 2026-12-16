@@ -13,9 +13,9 @@
 <meta property="og:url" content="https://jjrcn.github.io/PanoWorld-2.0/">
 <meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css?v=5">
-<link rel="stylesheet" href="explore.css?v=6">
+<link rel="stylesheet" href="explore.css?v=7">
 <script src="site.js?v=5" defer></script>
-<script src="explore.js?v=6" defer></script>
+<script src="explore.js?v=7" defer></script>
 </head>
 <body id="top">
 <header id="head"><div class="bar shell">
@@ -86,9 +86,6 @@
 <div id="legend"></div>
 
 </div>
-<label id="heightMode" hidden>Room height
-<select id="heights" aria-label="Room height"><option value="fit">DA3 surface peaks</option><option value="bounds">Evaluation bounds</option></select>
-</label>
 <div class="toolbelt lower">
 <div id="homes" role="group" aria-label="Choose a home"><button aria-pressed="true">Home 01</button><button>Home 02</button><button>Home 03</button></div>
 <div id="actions">
@@ -101,9 +98,37 @@
 </div>
 </div>
 <div class="notes"><span id="guide">Drag to orbit &nbsp; · &nbsp; Scroll or pinch to zoom &nbsp; · &nbsp; Right-drag to pan</span><span id="modeInfo"></span></div>
-<details><summary>About these previews</summary>
-<p>Point cloud opens with a cutaway. Select “Full cloud” to include the ceiling in both panes. Scene structure always shows full-height point clouds. The 3DGS walkthrough starts at an observation position and uses a perspective camera. Click inside the view, then use WASD to move, Q/E to descend or rise, and Shift for faster motion. Drag to look around, right-drag to pan, and scroll or pinch to move. Free flight has no collision detection. Use Reset view to return to the starting position. The web viewer blends compressed, depth-sorted Gaussians with view-independent color and opacity. Small details can soften, and incomplete geometry can leave gaps when moving away from observation positions. Point clouds are sampled on the same 25 mm grid. PanoWorld uses its predicted per-ray positions, DA3-Giant uses fused depth, and Splatter360 and AdaptSplat use their Gaussian centers. All points use the same screen diameter, independent of Gaussian scale. Camera and zoom stay synchronized. These previews illustrate the geometry and are not used to calculate paper metrics. The white model is a simplified mesh assembled from predicted structure.</p>
-<p>In structure comparisons, the four DA3-Giant combinations use their own fused DA3 point cloud. NadirFloorNet shares the PanoWorld cloud for context. RoomFormer and PolyRoom predict 2D footprints. By default we extrude them between the two dominant floor and ceiling levels of the DA3 cloud. Select “Evaluation bounds” to see the original minimum and maximum heights used in evaluation. These may include outliers. Neither option is a predicted room height. NadirFloorNet uses its evaluation range. PanoWorld uses its predicted floor and ceiling elevations. V-DETR shows objects. SpatialLM shows architecture and objects. Only the corresponding categories are shown in the PanoWorld view.</p>
+<details id="previewNotes">
+<summary>About these previews</summary>
+<div class="previewGrid">
+<div>
+<h3>Point cloud</h3>
+<p><strong>DA3-Giant</strong> predicts depth from posed views of the input panoramas. We back-project the depth maps using the known camera poses, assign each point its source pixel’s RGB color and average positions and colors within 25 mm voxels.</p>
+<p>PanoWorld uses predicted positions along viewing rays. Splatter360 and AdaptSplat use Gaussian centers. All clouds share a 25 mm grid and the same on-screen point size. <b>Full cloud</b> restores the ceiling in both views.</p>
+</div>
+<div>
+<h3>3D Gaussian Splatting</h3>
+<p><strong>DA3-Giant</strong> produces the Gaussians through its own 3DGS head. It predicts image-plane and depth offsets for each Gaussian center. This is a separate output from the depth-based point cloud.</p>
+<p>In the version we evaluated, the adapter mixes camera-axis depth (Z-depth) with distance along a unit ray. We also observed unusually large depth offsets, some exceeding the underlying depth. Both can shift Gaussian centers away from reconstructed surfaces.</p>
+</div>
+<div>
+<h3>Scene structure</h3>
+<p><strong>RoomFormer and PolyRoom</strong> predict 2D footprints. We use the same floor and ceiling as in evaluation. For each home, we sample 128,000 DA3-Giant points and search for the densest 10 cm bands centered in the bottom and top quarters of the height distribution. Their medians give the floor and ceiling.</p>
+<p>PanoWorld predicts room elevations. NadirFloorNet uses its evaluation bounds on the PanoWorld cloud. All four DA3-based comparisons use the full DA3 cloud. V-DETR shows objects. SpatialLM shows architecture and objects.</p>
+</div>
+<div>
+<h3>Walkthrough controls</h3>
+<dl>
+<div><dt>Look around</dt><dd>Drag</dd></div>
+<div><dt>Move</dt><dd>WASD, scroll or pinch</dd></div>
+<div><dt>Pan</dt><dd>Right-drag</dd></div>
+<div><dt>Descend / ascend</dt><dd>Q / E</dd></div>
+<div><dt>Move faster</dt><dd>Hold Shift</dd></div>
+</dl>
+<p>Click inside the view to use the keyboard. The camera can pass through walls. Use <b>Next viewpoint</b> to jump to another observation or <b>Reset view</b> to return to the start.</p>
+</div>
+</div>
+<p class="previewFoot"><strong>Web previews</strong> use compressed Gaussians with view-independent color and opacity, and a simplified white mesh assembled from predicted structure. Detail may soften or gaps may appear during navigation. We use the original model outputs for evaluation.</p>
 </details>
 </div></section>
 <section id="tour"><div class="shell">
