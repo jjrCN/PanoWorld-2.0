@@ -118,7 +118,8 @@
  function request(path){
   if(!memorized.has(path)){
    const refreshed=path.endsWith("-pw-points.bin")||path==="0-white.bin"||path==="2-white.bin";
-   const p=fetch("homes/"+path+(refreshed?"?v=9":path.startsWith("2-")?"?v=8":"")).then(r=>{
+   const version=path==="0-pw-points.bin"?10:refreshed?9:path.startsWith("2-")?8:0;
+   const p=fetch("homes/"+path+(version?"?v="+version:"")).then(r=>{
     if(!r.ok)throw Error(path);
     return path.includes(".json")?r.json():r.arrayBuffer()
    }).catch(e=>{memorized.delete(path);throw e});
