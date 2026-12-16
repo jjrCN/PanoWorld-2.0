@@ -117,7 +117,7 @@ nav{display:none;position:absolute;top:60px;inset-inline:0;background:var(--nigh
 }
 @media(max-width:620px){
 #hero{min-height:max(655px,100svh)}.heroText{padding:90px 14px 80px}h1{font-size:13.35vw}#hero h2{font-size:5.85vw;line-height:1.17}.deck{font-size:16px;max-width:360px}.eyebrow{font-size:10px}
-.byline{padding:17px 0 0}.byline p{font-size:14px;gap:6px 15px}.cta a{font-size:14px;padding:11px 19px}
+.byline{padding:17px 0 0}.byline p{max-width:315px;margin-inline:auto;font-size:14px;gap:6px 15px}.cta a{font-size:14px;padding:11px 19px}
 :root{font-size:16px}.cue{bottom:20px}.split{margin-bottom:28px}.cinema{margin-top:22px}
 #chapters button{font-size:14px}#styles button{font-size:12px}
 .orbit{grid-template-columns:repeat(2,1fr);gap:16px 2px}.orbit figure:first-child{grid-column:span 2;width:78%;margin:auto}.orbit figcaption{line-height:1.35}.playbar{margin-top:26px}.orbit b{font-size:14px}
@@ -132,4 +132,12 @@ dl{grid-template-columns:repeat(2,1fr)}dt{font-size:14px}.footlinks{gap:18px}
 #dust{mask-image:linear-gradient(transparent,#000 18%,#000 79%,transparent)}
 @media(max-width:700px){#dust{opacity:.72}.heroText{text-shadow:0 2px 12px #0c111b}}
 
+.author-link{white-space:nowrap;border-radius:2px}
+.author-link svg{width:.73em;height:.73em;margin-left:.22em;vertical-align:.04em;opacity:.78}
+.author-link:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:.21em;text-decoration-thickness:1px}
+.author-link:is(:hover,:focus-visible) svg{opacity:1;color:#ffba9d}
+@media(prefers-reduced-motion:no-preference){
+.author-link svg{transition:transform .18s,opacity .18s,color .18s}
+.author-link:is(:hover,:focus-visible) svg{transform:translate(1px,-1px)}
+}
 .byline sup{font-size:.85em;line-height:0;color:#ffba9d;margin-left:2px}
