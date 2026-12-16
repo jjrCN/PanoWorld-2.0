@@ -1,6 +1,6 @@
 "use strict";
 (()=>{
- const canvas=$("#model"),lab=$("#lab"),status=$("#status"),menu=$("#other"),pair=$("#compare"),spin=$("#spin"),point=$("#actions input[type=range]"),fullDepth=$("#fullDepth");
+ const canvas=$("#model"),lab=$("#lab"),status=$("#status"),menu=$("#other"),pair=$("#compare"),spin=$("#spin"),point=$("#pointSize"),fullCloud=$("#fullCloud");
  const methods={da3:"DA3-Giant",s360:"Splatter360",adapt:"AdaptSplat"};
  const layouts={nadir:"NadirFloorNet",room:"DA3-Giant + RoomFormer",poly:"DA3-Giant + PolyRoom",vdetr:"DA3-Giant + V-DETR",spatial:"DA3-Giant + SpatialLM"};
  const palette={rooms:["Rooms","#64efdb"],wall:["Walls","#b197ff"],window:["Windows","#67c7ff"],door:["Doors","#ff859a"],opening:["Openings","#d4dcef"],objects:["Objects","#ffbf65"]};
@@ -27,7 +27,7 @@
    layout(location=3) in vec3 corr;
    uniform vec3 u,v,eye;
    uniform vec2 sz,pan;
-   uniform float scale,radius;
+   uniform float scale,pointDiameter;
    uniform highp int mode;
    out vec4 tint;
    out vec3 conic,coord;
@@ -37,7 +37,7 @@
     coord=vec3(dot(u,p),dot(v,p),dot(eye,p));
     gl_Position=vec4((coord.xy*scale+pan)*2./sz,-coord.z*.037,1.);
     tint=color;
-    gl_PointSize=radius;
+    gl_PointSize=pointDiameter;
     if(mode!=0)return;
     // Bound the support of very broad ellipses before projecting, identically for every method.
     vec3 s=exp(logs*11.-10.);
@@ -74,7 +74,7 @@
     frag=vec4(tint.rgb,tint.a*exp(-.5*q));
    }`);
   uniform={};
-  for(const k of ["u","v","eye","sz","pan","scale","radius","mode"])uniform[k]=gl.getUniformLocation(shader,k);
+  for(const k of ["u","v","eye","sz","pan","scale","pointDiameter","mode"])uniform[k]=gl.getUniformLocation(shader,k);
   gl.clearColor(.067,.102,.137,1);gl.enable(gl.SCISSOR_TEST);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)
  }
  function request(path){
@@ -91,14 +91,14 @@
  }
  function model(key,bytes){
   if(gpu.has(key))return gpu.get(key);
-  const depth=key.endsWith("-depth.bin"),mesh=key.endsWith("white.bin"),elem=gl.createBuffer(),buf=gl.createBuffer(),vao=gl.createVertexArray();
+  const isCloud=key.endsWith("-depth.bin")||key.endsWith("-points.bin"),mesh=key.endsWith("white.bin"),elem=gl.createBuffer(),buf=gl.createBuffer(),vao=gl.createVertexArray();
   gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,elem);
   const obj={key,elem,vao,buf,mesh};
   function attr(i,n,t,off){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,t,i!==0,mesh?6:16,off)}
-  if(depth){
-   // DA3 depth-fusion points. XYZ in mm, followed by planar RGB bytes. No splat attributes.
+  if(isCloud){
+   // All clouds have identical buffers. Cutaway prefix, then the remaining points.
    const [total,cut]=new Uint32Array(bytes,0,2);
-   if(!cut||cut>total||bytes.byteLength!==8+9*total)throw Error("Invalid depth cloud");
+   if(!cut||cut>total||bytes.byteLength!==8+9*total)throw Error("Invalid point cloud");
    obj.n=total;obj.cut=cut;
    gl.bufferData(gl.ARRAY_BUFFER,bytes,gl.STATIC_DRAW);
    gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.SHORT,false,0,8);
@@ -119,7 +119,7 @@
    };
    worker.onerror=()=>message("Depth sorting unavailable. Reload to retry.")
   }
-  if(!depth)attr(0,3,gl.SHORT,0);gpu.set(key,obj);return obj
+  if(!isCloud)attr(0,3,gl.SHORT,0);gpu.set(key,obj);return obj
  }
  function message(text){status.textContent=text;status.hidden=!text}
  const muted=new Set();
@@ -132,10 +132,13 @@
   const id=++revision;
   if(!active)return;
   muted.clear();
-  const keys=[scene+"-"+(view==="white"?"white":"ours")+".bin"];
-  const depth=dual&&((view==="points"&&method==="da3")||(view==="structure"&&method!=="nadir"));
-  if(dual&&(view!=="structure"||depth))keys.push(scene+"-"+(depth?"depth":method)+".bin");
-  fullDepth.parentElement.hidden=!depth;
+  const cloud=view==="points"||view==="structure";
+  const shared=dual&&view==="structure"&&method==="nadir";
+  const keys=[scene+"-"+(cloud?"pw-points":view==="white"?"white":"ours")+".bin"];
+  if(dual&&!shared){
+   const right=view==="structure"||method==="da3"?"depth":method+"-points";
+   keys.push(scene+"-"+(cloud?right:method)+".bin")
+  }
   $("#heightMode").hidden=true;
   message("Loading home…");
   try{
@@ -146,7 +149,7 @@
     o.worker?.terminate();gl.deleteVertexArray(o.vao);gl.deleteBuffer(o.elem);gl.deleteBuffer(o.buf);gpu.delete(k)
    }
    const objects=keys.map((key,i)=>model(key,files[i]));
-   if(dual&&view==="structure"&&!depth)objects.push(objects[0]);
+   if(shared)objects.push(objects[0]);
    data={info,objects,rev:id};
    lab.classList.toggle("dual",dual);
    $("#labels").hidden=!dual;
@@ -169,7 +172,7 @@
     const [low,high]=heights.value==="fit"?data.info.depthPlanes:[rooms.rooms[0][0][2],rooms.ceilings[0]];
     caption="DA3-Giant cloud · 2D footprint extruded to "+(high-low).toFixed(2)+" m for display"
    }else caption=!dual?"PanoWorld predictions":method==="nadir"?"NadirFloorNet footprints on a shared cloud":"PanoWorld and DA3-Giant point clouds"
-  }else if(view==="points")caption=dual&&method==="da3"?"PanoWorld centers · DA3-Giant fused depth (25 mm)":"Point cloud of Gaussian centers";
+  }else if(view==="points")caption=dual?"Shared point size · 25 mm voxel grid":"25 mm voxel grid";
   else caption=view==="white"?"Assembled from predicted geometry":"3D Gaussian splats · Web preview";
   $("#modeInfo").textContent=caption
  }
@@ -177,7 +180,7 @@
  function configure(){
   all("#modes button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.view===view));
   all("#homes button").forEach((b,i)=>b.setAttribute("aria-pressed",i===scene));
-  point.parentElement.hidden=!["points","structure"].includes(view);
+  point.parentElement.hidden=fullCloud.parentElement.hidden=!["points","structure"].includes(view);
   if(view==="white")dual=false;
   pair.disabled=view==="white";pair.setAttribute("aria-pressed",dual);
   const options=view==="structure"?layouts:methods;
@@ -251,7 +254,8 @@
   gl.uniform3fv(uniform.u,u);gl.uniform3fv(uniform.v,v);gl.uniform3fv(uniform.eye,eye);
   gl.uniform1i(uniform.mode,mode);gl.uniform1f(uniform.scale,s);gl.uniform2f(uniform.sz,w,h);
   gl.uniform2f(uniform.pan,px*w,py*h);
-  gl.uniform1f(uniform.radius,Math.max(1.35,Math.sqrt(s/38)*1.9)*point.value);
+  // A shared CSS-pixel diameter for every cloud, independent of zoom and splat radii.
+  gl.uniform1f(uniform.pointDiameter,Number(point.value)*W/canvas.clientWidth);
   gl[mode?"enable":"disable"](gl.DEPTH_TEST);gl[mode?"disable":"enable"](gl.BLEND);
   ctx.clearRect(0,0,W,H);
   data.objects.forEach((o,i)=>{
@@ -265,7 +269,7 @@
     if(o.ready)gl.drawElements(gl.POINTS,o.n,gl.UNSIGNED_INT,0);
     else gl.drawArrays(gl.POINTS,0,o.n)
    }else if(mode===3)gl.drawElements(gl.TRIANGLES,o.n,gl.UNSIGNED_INT,0);
-   else gl.drawArrays(gl.POINTS,0,o.cut&&!fullDepth.checked?o.cut:o.n);
+   else gl.drawArrays(gl.POINTS,0,fullCloud.checked?o.n:o.cut);
    if(mode===2){
     ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
     lines(data.info[i?method:"ours"],u,v,x+w*(.5+px),y+h*(.5-py),s,dpr,i&&usesFootprints()&&heights.value==="fit"?data.info.depthPlanes:null);ctx.restore()
@@ -311,7 +315,13 @@
  });
  menu.onchange=()=>{method=menu.value;load()};
  pair.onclick=()=>{dual=!dual;configure()};
- spin.onclick=()=>animate(!playing);point.oninput=invalidate;fullDepth.onchange=invalidate;
+ spin.onclick=()=>animate(!playing);point.oninput=()=>{
+  const readout=Number(point.value)+" px";
+  $("#diameter").textContent=readout;
+  point.setAttribute("aria-valuetext",readout);
+  invalidate()
+ };
+ point.oninput();fullCloud.onchange=invalidate;
  $("#legend").onclick=e=>{
   const b=e.target.closest("button");if(!b)return;
   const k=b.dataset.layer;

@@ -12,10 +12,10 @@
 <meta property="og:image" content="https://jjrcn.github.io/PanoWorld-2.0/social.jpg">
 <meta property="og:url" content="https://jjrcn.github.io/PanoWorld-2.0/">
 <meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css?v=4">
-<link rel="stylesheet" href="explore.css?v=4">
-<script src="site.js?v=4" defer></script>
-<script src="explore.js?v=4" defer></script>
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="explore.css?v=5">
+<script src="site.js?v=5" defer></script>
+<script src="explore.js?v=5" defer></script>
 </head>
 <body id="top">
 <header id="head"><div class="bar shell">
@@ -92,8 +92,8 @@
 <div class="toolbelt lower">
 <div id="homes" role="group" aria-label="Choose a home"><button aria-pressed="true">Home 01</button><button>Home 02</button><button>Home 03</button></div>
 <div id="actions">
-<label hidden id="depthOption"><input type="checkbox" id="fullDepth">Full DA3 cloud</label>
-<label hidden>Point size <input type="range" aria-label="Point size" min="0.5" max="2.8" step=".1" value="1"></label>
+<label id="cloudOption" title="Include the ceiling in every visible point cloud"><input type="checkbox" id="fullCloud"><span>Full cloud</span></label>
+<label id="diameterOption">Point size<input type="range" id="pointSize" aria-label="Point size" min="1" max="5" step=".25" value="2"><output id="diameter" for="pointSize">2 px</output></label>
 <button id="plan">Top view</button><button id="spin">Pause</button><button id="resetHome">Reset view</button>
 <button id="expand" aria-label="Full screen" title="Full screen"><svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M1 7V1H7M11 1H17V7M17 11V17H11M7 17H1V11"/></svg></button>
 </div>
@@ -101,7 +101,7 @@
 </div>
 <div class="notes"><span>Drag to orbit &nbsp; · &nbsp; Scroll or pinch to zoom &nbsp; · &nbsp; Right-drag to pan</span><span id="modeInfo"></span></div>
 <details><summary>About these previews</summary>
-<p>These three evaluation scenes use compact, ceiling-cut previews for the web. The Gaussian view blends depth-sorted splats with view-independent color and opacity. For consistent browser performance, the largest projected standard deviation is limited to 10 cm in scene units or 8 display pixels, whichever is smaller. Point clouds show Gaussian centers except for DA3-Giant, which uses depth maps fused at known camera poses on a 25 mm voxel grid. The default cutaway uses the same height on both sides. Select “Full DA3 cloud” to include its ceiling and all remaining points. These previews illustrate the geometry and are not used to calculate paper metrics. The white model is a simplified mesh assembled from predicted structure.</p>
+<p>These three evaluation scenes use compact, ceiling-cut previews for the web. The Gaussian view blends depth-sorted splats with view-independent color and opacity. For consistent browser performance, the largest projected standard deviation is limited to 10 cm in scene units or 8 display pixels, whichever is smaller. Point clouds are sampled on the same 25 mm grid. PanoWorld uses its predicted per-ray positions, DA3-Giant uses fused depth, and Splatter360 and AdaptSplat use their Gaussian centers. All points use the same screen diameter, independent of Gaussian scale. “Full cloud” restores the full height on both sides. Camera and zoom stay synchronized. These previews illustrate the geometry and are not used to calculate paper metrics. The white model is a simplified mesh assembled from predicted structure.</p>
 <p>In structure comparisons, the four DA3-Giant combinations use their own fused DA3 point cloud. NadirFloorNet shares the PanoWorld cloud for context. RoomFormer and PolyRoom predict 2D footprints. By default we extrude them between the two dominant floor and ceiling levels of the DA3 cloud. Select “Evaluation bounds” to see the original minimum and maximum heights used in evaluation. These may include outliers. Neither option is a predicted room height. NadirFloorNet uses its evaluation range. PanoWorld uses its predicted floor and ceiling elevations. V-DETR shows objects. SpatialLM shows architecture and objects. Only the corresponding categories are shown in the PanoWorld view.</p>
 </details>
 </div></section>
