@@ -83,20 +83,16 @@
 
 #previewNotes{border-top:1px solid var(--line);padding-top:14px}
 #previewNotes summary{font-weight:600;padding:4px 0}
-.previewInputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 5%;margin-top:14px;padding:16px 18px;border-radius:10px;background:#e9efec}
-#previewNotes .previewInputs p{margin:0}
-.previewInputs strong{display:block;color:var(--teal);font-size:16px;font-weight:600;margin-bottom:4px}
-.previewInputs b{color:var(--ink);font-weight:600}
 .previewGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 5%;margin:22px 0}
 .previewGrid h3{font-size:18px;line-height:1.3;letter-spacing:-.025em;color:var(--ink);margin:0 0 10px}
-.previewGrid strong,.previewGrid b,.previewFoot strong{font-weight:600;color:var(--ink)}
+.previewGrid strong{font-weight:700;color:#000}
+.previewGrid b,.previewFoot strong{font-weight:600;color:var(--ink)}
 .previewGrid dl{display:block;border:0;padding:0;margin:0}
 .previewGrid dt,.previewGrid dd{font:inherit;letter-spacing:normal}
 .previewGrid dl div{display:grid;grid-template-columns:45% 1fr;gap:6px;padding:4px 0;border-bottom:1px solid var(--line)}
 .previewGrid dd{margin:0;font-weight:500;color:var(--teal)}
 #reconstruction #previewNotes .previewFoot{max-width:none;margin:0;padding:15px 18px;border-radius:10px;background:#e9efec}
 @media(max-width:760px){
- .previewInputs{grid-template-columns:1fr}
  .previewGrid{grid-template-columns:1fr;gap:20px}
  .previewGrid>div+div{border-top:1px solid var(--line);padding-top:18px}
 }

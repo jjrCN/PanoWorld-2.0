@@ -12,9 +12,9 @@
 <meta property="og:image" content="https://jjrcn.github.io/PanoWorld-2.0/social.jpg">
 <meta property="og:url" content="https://jjrcn.github.io/PanoWorld-2.0/">
 <meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css?v=5">
-<link rel="stylesheet" href="explore.css?v=9">
-<script src="site.js?v=5" defer></script>
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="explore.css?v=10">
+<script src="site.js?v=6" defer></script>
 <script src="explore.js?v=8" defer></script>
 </head>
 <body id="top">
@@ -43,11 +43,11 @@
 <section id="film" class="dark"><div class="shell">
 <div class="row"><div><p class="eyebrow">Project film &nbsp; / &nbsp; 01:26</p><h2>From one home to many.</h2></div></div>
 <div class="cinema">
-<video id="movie" playsinline controls controlslist="nodownload" preload="none" poster="cover.jpg?v=ink-living-2" aria-label="PanoWorld 2.0 research film" src="film-v12.mp4"></video>
+<video id="movie" playsinline controls controlslist="nodownload" preload="none" poster="cover.jpg?v=title-1s" aria-label="PanoWorld 2.0 research film" src="film-v12.mp4#t=1"></video>
 <button id="play" aria-label="Play the project film"><svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor"><path d="M6 3L21 12 6 21Z"/></svg></button>
 </div>
 <div id="chapters" aria-label="Jump to a chapter">
-<button data-time="0"><small>00:00</small>Overview</button>
+<button data-time="1"><small>00:01</small>Overview</button>
 <button data-time="6.5"><small>00:06</small>Reconstruct</button>
 <button data-time="15.6"><small>00:15</small>Edit</button>
 <button data-time="29"><small>00:29</small>Generate</button>
@@ -100,25 +100,23 @@
 <div class="notes"><span id="guide">Drag to orbit &nbsp; · &nbsp; Scroll or pinch to zoom &nbsp; · &nbsp; Right-drag to pan</span><span id="modeInfo"></span></div>
 <details id="previewNotes">
 <summary>About these previews</summary>
-<div class="previewInputs">
-<p><strong>PanoWorld 2.0</strong> PanoWorld-Inverse directly processes <b>sparse 360° panoramas</b> and their camera poses. Each home shown here has seven panorama capture positions.</p>
-<p><strong>DA3-Giant</strong> For both depth and 3DGS inference, we convert the same seven panoramas into <b>42 perspective images</b>. Each camera position contributes six 90° views, one per cube face.</p>
-</div>
 <div class="previewGrid">
 <div>
 <h3>Point cloud</h3>
-<p><strong>DA3-Giant</strong> predicts depth from 518 × 518 perspective views. We back-project the depth maps using the known camera poses, assign each point its source pixel’s RGB color and average positions and colors within 25 mm voxels.</p>
-<p>PanoWorld 2.0 uses predicted positions along viewing rays. Splatter360 and AdaptSplat use Gaussian centers. All clouds share a 25 mm grid and the same on-screen point size. <b>Full cloud</b> restores the ceiling in both views.</p>
+<p><strong>PanoWorld 2.0</strong> takes sparse 360° panoramas and their camera poses as input. For each home shown here, <strong>PanoWorld-Inverse</strong> processes seven panoramas directly and predicts point positions along viewing rays.</p>
+<p><strong>DA3-Giant</strong> estimates depth from 518 × 518 perspective images. Each panorama yields six 90° views, giving 42 views from the same seven positions. We back-project the depth maps using the known poses and assign each point its source pixel’s RGB color.</p>
+<p><strong>Splatter360</strong> and <strong>AdaptSplat</strong> use Gaussian centers. All point clouds share a 25 mm voxel grid and the same on-screen point size. <b>Full cloud</b> restores the ceiling in both views.</p>
 </div>
 <div>
 <h3>3D Gaussian Splatting</h3>
-<p><strong>DA3-Giant</strong> uses 504 × 504 perspective views for its 3DGS head. It predicts image-plane and depth offsets for each Gaussian center. This is a separate output from the depth-based point cloud.</p>
-<p>In the version we evaluated, the adapter mixes camera-axis depth (Z-depth) with distance along a unit ray. We also observed unusually large depth offsets, some exceeding the underlying depth. Both can shift Gaussian centers away from reconstructed surfaces.</p>
+<p><strong>PanoWorld-Inverse</strong> reconstructs the Gaussians and scene structure together from the sparse panoramas. <strong>DA3-Giant</strong> uses the same 42 perspective views at 504 × 504 for its 3DGS head. This head predicts image-plane and depth offsets for each Gaussian center. Its output is separate from the depth-based point cloud.</p>
+<p>In the evaluated <strong>DA3-Giant</strong> adapter, camera-axis depth (Z-depth) is mixed with distance along a unit ray. We also observed unusually large depth offsets, some exceeding the underlying depth. Both can shift Gaussian centers away from reconstructed surfaces.</p>
 </div>
 <div>
 <h3>Scene structure</h3>
-<p><strong>RoomFormer and PolyRoom</strong> predict 2D footprints. We use the same floor and ceiling as in evaluation. For each home, we sample 128,000 DA3-Giant points and search for the densest 10 cm bands centered in the bottom and top quarters of the height distribution. Their medians give the floor and ceiling.</p>
-<p>PanoWorld 2.0 predicts room elevations. NadirFloorNet uses its evaluation bounds on the PanoWorld 2.0 cloud. All four DA3-based comparisons use the full DA3 cloud. V-DETR shows objects. SpatialLM shows architecture and objects.</p>
+<p><strong>PanoWorld 2.0</strong> predicts room elevations. <strong>NadirFloorNet</strong> uses its evaluation bounds on the same point cloud. The other four baselines use the full <strong>DA3-Giant</strong> point cloud.</p>
+<p><strong>RoomFormer</strong> and <strong>PolyRoom</strong> predict 2D footprints. As in evaluation, we sample 128,000 points per home and find the densest 10 cm bands in the bottom and top quarters of the height distribution. Their medians set the floor and ceiling.</p>
+<p><strong>V-DETR</strong> shows objects. <strong>SpatialLM</strong> shows architecture and objects.</p>
 </div>
 <div>
 <h3>Walkthrough controls</h3>

@@ -13,18 +13,24 @@ $("#head").addEventListener("click",e=>{if(e.target.closest("a"))toggleMenu(fals
 addEventListener("keydown",e=>{if(e.key==="Escape")toggleMenu(false)});
 addEventListener("scroll",updateNav,{passive:true});updateNav();
 const movie=$("#movie"), play=$("#play");
-function watch(time){
- if(time!=null)movie.currentTime=time;
+// Keep all chapter times on the original V12 timeline.
+const filmStart=Number($("#chapters button").dataset.time);
+function watch(time=filmStart){
+ movie.currentTime=time;
  movie.play().catch(()=>{play.hidden=false});
 }
-$("#watch").onclick=()=>watch(0);
+$("#watch").onclick=()=>watch();
 play.onclick=()=>watch();
-movie.onplay=()=>{play.hidden=true};
+movie.onplay=()=>{
+ // Native play and replay may reset the playhead to zero.
+ if(movie.currentTime<filmStart)movie.currentTime=filmStart;
+ play.hidden=true
+};
 movie.onended=()=>{play.hidden=false};
 const cues=all("#chapters button");
 for(const c of cues)c.onclick=()=>{watch(+c.dataset.time);if(movie.getBoundingClientRect().top<0)movie.scrollIntoView({block:"center"})}
 function markChapter(){
- const current=cues.filter(c=>+c.dataset.time<=movie.currentTime).pop();
+ const current=cues.filter(c=>+c.dataset.time<=movie.currentTime).pop()||cues[0];
  for(const c of cues)c.setAttribute("aria-current",current===c)
 }
 movie.ontimeupdate=markChapter;markChapter();
