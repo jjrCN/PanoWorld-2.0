@@ -16,7 +16,7 @@
  const viewpoints=[
   [[-3.619,-.710,.21,.16],[-1.685,-.512,.21,1.54],[2.599,2.423,.21,1.1]],
   [[-1.376,-.171,.16,-.68],[-2.476,1.019,.16,-.79],[2.324,1.338,.16,2.15]],
-  [[.941,.787,.16,-2.48],[.095,5.36,.16,.61],[-1.997,-3.909,.16,-2.97]]
+  [[-1.943,1.994,.26,1.03,-.23],[-2.384,-2.110,.26,-1.18,-.20],[-2.249,-.104,.26,-2.63,-.15]]
  ];
  const keysDown=new Set(),guide=$("#guide"),orbitGuide=guide.textContent,orbitLabel=canvas.getAttribute("aria-label");
  let at,heading,tilt,stop=0,travel=0;
@@ -24,7 +24,7 @@
   stop=index;
   $("#nextView").title="Viewpoint "+(index+1)+" of "+viewpoints[scene].length;
   const p=viewpoints[scene][index];
-  at=p.slice(0,3);heading=p[3];tilt=-.105;travel=0;keysDown.clear();invalidate()
+  at=p.slice(0,3);heading=p[3];tilt=p[4]??-.105;travel=0;keysDown.clear();invalidate()
  }
  function move(right,forward,up){
   const x=Math.cos(heading),y=Math.sin(heading),c=Math.cos(tilt);
@@ -43,7 +43,7 @@
  }
  function reset(){
   place();
-  yaw=[-.32,.45,1.22][scene];pitch=.88;zoom=1;px=py=0;invalidate()
+  yaw=[-.32,.45,.16][scene];pitch=.88;zoom=1;px=py=0;invalidate()
  }
  function animate(on){playing=on;spin.textContent=on?"Pause":"Rotate";invalidate()}
  function invalidate(){dirty=true;if(active&&!frame)frame=requestAnimationFrame(draw)}
@@ -117,7 +117,7 @@
  }
  function request(path){
   if(!memorized.has(path)){
-   const p=fetch("homes/"+path).then(r=>{
+   const p=fetch("homes/"+path+(path.startsWith("2-")?"?v=8":"")).then(r=>{
     if(!r.ok)throw Error(path);
     return path.includes(".json")?r.json():r.arrayBuffer()
    }).catch(e=>{memorized.delete(path);throw e});
@@ -182,7 +182,7 @@
 
   message(view==="gs"?"Loading walkthrough…":"Loading home…");
   try{
-   const [info,...files]=await Promise.all([request(scene+".json?v=7"),...keys.map(k=>gpu.has(k)?null:request(k))]);
+   const [info,...files]=await Promise.all([request(scene+".json?v=8"),...keys.map(k=>gpu.has(k)?null:request(k))]);
    if(id!==revision)return;
    if(!shader)init();
    for(const [k,o] of gpu)if(!keys.includes(k)){
@@ -389,7 +389,7 @@
  };
  all("#homes button").forEach((b,i)=>{
   b.onclick=()=>{scene=i;reset();configure()};
-  request(i+".json?v=7").then(o=>{
+  request(i+".json?v=8").then(o=>{
    const [w,h]=o.span;
    const polygons=o.ours.rooms.map(r=>'<polygon points="'+r.map(p=>p[0]+','+(-p[1])).join(" ")+'"/>').join("");
    b.insertAdjacentHTML("afterbegin",'<svg aria-hidden="true" viewBox="'+[-w/2-.3,-h/2-.3,w+.6,h+.6].join(" ")+'" stroke="currentColor" stroke-width=".32" fill="currentColor" fill-opacity=".12">'+polygons+'</svg>')
@@ -416,7 +416,7 @@
   if(muted.has(k))muted.delete(k);else muted.add(k);
   b.setAttribute("aria-pressed",!muted.has(k));invalidate()
  };
- $("#plan").onclick=()=>{animate(false);reset();pitch=Math.PI/2;yaw=scene===2?Math.PI/2:0};
+ $("#plan").onclick=()=>{animate(false);reset();pitch=Math.PI/2;yaw=0};
  $("#resetHome").onclick=reset;canvas.ondblclick=reset;
  $("#expand").onclick=async()=>{
   if(document.fullscreenElement)return document.exitFullscreen();
