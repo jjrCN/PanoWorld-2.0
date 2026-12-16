@@ -109,13 +109,13 @@
 <div class="previewGrid">
 <div>
 <h3>Point cloud</h3>
-<p><strong>PanoWorld 2.0</strong> takes sparse 360° panoramas and their camera poses as input. For each home shown here, <strong>PanoWorld-Inverse</strong> processes seven panoramas directly and predicts point positions along viewing rays.</p>
+<p><strong>PanoWorld 2.0</strong> takes sparse 360° panoramas and their camera poses as input. For each home shown here, <strong>PanoWorld 2.0</strong> processes seven panoramas directly and predicts point positions along viewing rays.</p>
 <p><strong>DA3-Giant</strong> estimates depth from 518 × 518 perspective images. Each panorama yields six 90° views, giving 42 views from the same seven positions. We back-project the depth maps using the known poses and assign each point its source pixel’s RGB color.</p>
 <p><strong>Splatter360</strong> and <strong>AdaptSplat</strong> use Gaussian centers. All point clouds share a 25 mm voxel grid and the same on-screen point size. <b>Full cloud</b> restores the ceiling in both views.</p>
 </div>
 <div>
 <h3>3D Gaussian Splatting</h3>
-<p><strong>PanoWorld-Inverse</strong> reconstructs the Gaussians and scene structure together from the sparse panoramas. <strong>DA3-Giant</strong> uses the same 42 perspective views at 504 × 504 for its 3DGS head. This head predicts image-plane and depth offsets for each Gaussian center. Its output is separate from the depth-based point cloud.</p>
+<p><strong>PanoWorld 2.0</strong> reconstructs the Gaussians and scene structure together from the sparse panoramas. <strong>DA3-Giant</strong> uses the same 42 perspective views at 504 × 504 for its 3DGS head. This head predicts image-plane and depth offsets for each Gaussian center. Its output is separate from the depth-based point cloud.</p>
 <p>In the evaluated <strong>DA3-Giant</strong> adapter, camera-axis depth (Z-depth) is mixed with distance along a unit ray. We also observed unusually large depth offsets, some exceeding the underlying depth. Both can shift Gaussian centers away from reconstructed surfaces.</p>
 </div>
 <div>
