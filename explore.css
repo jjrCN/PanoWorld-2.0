@@ -59,21 +59,26 @@
  .footlinks{gap:15px}
 }
 
-#lab #cloudOption{cursor:pointer;min-height:36px;gap:7px;white-space:nowrap}
-#actions #fullCloud{appearance:none;display:grid;place-items:center;flex:none;min-width:0;width:17px;height:17px;margin:0;border:1.5px solid #829c98;border-radius:5px;background:white}
-#actions #fullCloud:checked{background:var(--teal);border-color:var(--teal)}
-#fullCloud:checked::after{content:"";box-sizing:border-box;width:6px;height:10px;border:solid white;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+#lab .heightOption{cursor:pointer;min-height:36px;gap:7px;white-space:nowrap}
+#actions .heightOption input{appearance:none;display:grid;place-items:center;flex:none;min-width:0;width:17px;height:17px;margin:0;border:1.5px solid #829c98;border-radius:5px;background:white}
+#actions .heightOption input:checked{background:var(--teal);border-color:var(--teal)}
+.heightOption input:checked::after{content:"";box-sizing:border-box;width:6px;height:10px;border:solid white;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
 #diameterOption{white-space:nowrap}
 #diameter{min-width:48px;font-size:12px;color:var(--slate);font-variant-numeric:tabular-nums}
-@media(forced-colors:active){#actions #fullCloud{appearance:auto}#fullCloud::after{display:none}}
+@media(forced-colors:active){#actions .heightOption input{appearance:auto}.heightOption input::after{display:none}}
 @media(max-width:1180px){#actions{flex-wrap:wrap;justify-content:center;gap:3px}.lower{justify-content:center}}
 @media(max-width:660px){
- #lab #cloudOption{gap:5px;margin-right:6px}
+ #lab .heightOption{gap:5px;margin-right:6px}
  #lab #diameterOption{gap:6px;margin:0}
  #diameter{min-width:44px}
- #actions:has(#cloudOption:not([hidden]))::before{content:"";order:1;flex-basis:100%}
+ #actions:has(label:not([hidden]))::before{content:"";order:1;flex-basis:100%}
  #actions button{order:2}
 }
 
 #heightMode{display:flex;align-items:center;gap:12px;justify-content:center;background:#eff5f3;color:var(--teal);padding:7px 10px}
 #heightMode select{min-height:32px;padding:5px 10px;border-color:#c5d9d5}
+
+#lab button,#lab select{scroll-margin-top:20px}
+#lab #nextView{color:var(--teal);background:#e1efeb}
+#lab #nextView:hover{background:#cbe5df}
+#lab #nextView span{font-size:17px;line-height:1}

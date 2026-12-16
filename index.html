@@ -13,9 +13,9 @@
 <meta property="og:url" content="https://jjrcn.github.io/PanoWorld-2.0/">
 <meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css?v=5">
-<link rel="stylesheet" href="explore.css?v=5">
+<link rel="stylesheet" href="explore.css?v=6">
 <script src="site.js?v=5" defer></script>
-<script src="explore.js?v=5" defer></script>
+<script src="explore.js?v=6" defer></script>
 </head>
 <body id="top">
 <header id="head"><div class="bar shell">
@@ -68,7 +68,7 @@
 </div></section>
 <section id="reconstruction"><div class="shell">
 <p class="eyebrow">Interactive reconstruction &nbsp; / &nbsp; 02</p>
-<div class="split"><h2>Explore a home<br>from every angle.</h2><p>Choose a home and orbit the reconstruction. Switch views to see how the furniture and walls fit together, or compare two methods with the same camera.</p></div>
+<div class="split"><h2>Explore a home<br>from every angle.</h2><p>Orbit the point cloud, then switch to 3DGS to walk inside. Compare two reconstructions side by side from the same viewpoint.</p></div>
 <div id="lab">
 <div class="toolbelt">
 <div id="modes" role="group" aria-label="Representation">
@@ -92,16 +92,17 @@
 <div class="toolbelt lower">
 <div id="homes" role="group" aria-label="Choose a home"><button aria-pressed="true">Home 01</button><button>Home 02</button><button>Home 03</button></div>
 <div id="actions">
-<label id="cloudOption" title="Include the ceiling in every visible point cloud"><input type="checkbox" id="fullCloud"><span>Full cloud</span></label>
+<label id="cloudOption" class="heightOption" title="Include the ceiling in every visible point cloud"><input type="checkbox" id="fullCloud" autocomplete="off"><span>Full cloud</span></label>
+<button id="nextView" hidden>Next viewpoint <span aria-hidden="true">→</span></button>
 <label id="diameterOption">Point size<input type="range" id="pointSize" aria-label="Point size" min="1" max="5" step=".25" value="2"><output id="diameter" for="pointSize">2 px</output></label>
 <button id="plan">Top view</button><button id="spin">Pause</button><button id="resetHome">Reset view</button>
 <button id="expand" aria-label="Full screen" title="Full screen"><svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M1 7V1H7M11 1H17V7M17 11V17H11M7 17H1V11"/></svg></button>
 </div>
 </div>
 </div>
-<div class="notes"><span>Drag to orbit &nbsp; · &nbsp; Scroll or pinch to zoom &nbsp; · &nbsp; Right-drag to pan</span><span id="modeInfo"></span></div>
+<div class="notes"><span id="guide">Drag to orbit &nbsp; · &nbsp; Scroll or pinch to zoom &nbsp; · &nbsp; Right-drag to pan</span><span id="modeInfo"></span></div>
 <details><summary>About these previews</summary>
-<p>These three evaluation scenes use compact, ceiling-cut previews for the web. The Gaussian view blends depth-sorted splats with view-independent color and opacity. For consistent browser performance, the largest projected standard deviation is limited to 10 cm in scene units or 8 display pixels, whichever is smaller. Point clouds are sampled on the same 25 mm grid. PanoWorld uses its predicted per-ray positions, DA3-Giant uses fused depth, and Splatter360 and AdaptSplat use their Gaussian centers. All points use the same screen diameter, independent of Gaussian scale. “Full cloud” restores the full height on both sides. Camera and zoom stay synchronized. These previews illustrate the geometry and are not used to calculate paper metrics. The white model is a simplified mesh assembled from predicted structure.</p>
+<p>Point cloud opens with a cutaway. Select “Full cloud” to include the ceiling in both panes. Scene structure always shows full-height point clouds. The 3DGS walkthrough starts at an observation position and uses a perspective camera. Click inside the view, then use WASD to move, Q/E to descend or rise, and Shift for faster motion. Drag to look around, right-drag to pan, and scroll or pinch to move. Free flight has no collision detection. Use Reset view to return to the starting position. The web viewer blends compressed, depth-sorted Gaussians with view-independent color and opacity. Small details can soften, and incomplete geometry can leave gaps when moving away from observation positions. Point clouds are sampled on the same 25 mm grid. PanoWorld uses its predicted per-ray positions, DA3-Giant uses fused depth, and Splatter360 and AdaptSplat use their Gaussian centers. All points use the same screen diameter, independent of Gaussian scale. Camera and zoom stay synchronized. These previews illustrate the geometry and are not used to calculate paper metrics. The white model is a simplified mesh assembled from predicted structure.</p>
 <p>In structure comparisons, the four DA3-Giant combinations use their own fused DA3 point cloud. NadirFloorNet shares the PanoWorld cloud for context. RoomFormer and PolyRoom predict 2D footprints. By default we extrude them between the two dominant floor and ceiling levels of the DA3 cloud. Select “Evaluation bounds” to see the original minimum and maximum heights used in evaluation. These may include outliers. Neither option is a predicted room height. NadirFloorNet uses its evaluation range. PanoWorld uses its predicted floor and ceiling elevations. V-DETR shows objects. SpatialLM shows architecture and objects. Only the corresponding categories are shown in the PanoWorld view.</p>
 </details>
 </div></section>

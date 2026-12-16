@@ -8,11 +8,41 @@
  overlay.style.cssText="position:absolute;inset:0;pointer-events:none;width:100%;height:100%";canvas.after(overlay);
  const ctx=overlay.getContext("2d");
  const small=matchMedia("(max-width:660px)");
- let gl,shader,uniform,active=false,view="points",scene=0,dual=true,method="da3",data=null,revision=0;
+ let gl,shader,uniform,active=false,view=new URLSearchParams(location.search).get("view")==="3dgs"?"gs":"points",scene=0,dual=true,method="da3",data=null,revision=0;
  let quality=1,slowFrames=0,fastFrames=0;
  let yaw,pitch,zoom,px,py,playing=!motion.matches,frame=0,last=0,dirty=true;
  const memorized=new Map(),gpu=new Map(),pointers=new Map();
+ // Local metres in the web scene frame. These are observation centres, not interpolated paths.
+ const viewpoints=[
+  [[-3.619,-.710,.21,.16],[-1.685,-.512,.21,1.54],[2.599,2.423,.21,1.1]],
+  [[-1.376,-.171,.16,-.68],[-2.476,1.019,.16,-.79],[2.324,1.338,.16,2.15]],
+  [[.941,.787,.16,-2.48],[.095,5.36,.16,.61],[-1.997,-3.909,.16,-2.97]]
+ ];
+ const keysDown=new Set(),guide=$("#guide"),orbitGuide=guide.textContent,orbitLabel=canvas.getAttribute("aria-label");
+ let at,heading,tilt,stop=0,travel=0;
+ function place(index=0){
+  stop=index;
+  $("#nextView").title="Viewpoint "+(index+1)+" of "+viewpoints[scene].length;
+  const p=viewpoints[scene][index];
+  at=p.slice(0,3);heading=p[3];tilt=-.105;travel=0;keysDown.clear();invalidate()
+ }
+ function move(right,forward,up){
+  const x=Math.cos(heading),y=Math.sin(heading),c=Math.cos(tilt);
+  at[0]+=right*y+forward*x*c;
+  at[1]+=-right*x+forward*y*c;
+  at[2]+=forward*Math.sin(tilt)+up
+ }
+ function step(dt){
+  const key=k=>Number(keysDown.has(k));
+  const x=key("KeyD")-key("KeyA"),y=key("KeyW")-key("KeyS"),z=key("KeyE")-key("KeyQ");
+  const stride=.0015*dt*(key("ShiftLeft")||key("ShiftRight")?3:1)/Math.max(1,Math.hypot(x,y,z));
+  const d=travel*(1-Math.exp(-dt/68));
+  move(x*stride,y*stride+d,z*stride);
+  travel-=d;
+  if(Math.abs(travel)<.0005)travel=0
+ }
  function reset(){
+  place();
   yaw=[-.32,.45,1.22][scene];pitch=.88;zoom=1;px=py=0;invalidate()
  }
  function animate(on){playing=on;spin.textContent=on?"Pause":"Rotate";invalidate()}
@@ -25,7 +55,7 @@
    layout(location=1) in vec4 color;
    layout(location=2) in vec3 logs;
    layout(location=3) in vec3 corr;
-   uniform vec3 u,v,eye;
+   uniform vec3 u,v,eye,camera;
    uniform vec2 sz,pan;
    uniform float scale,pointDiameter;
    uniform highp int mode;
@@ -39,16 +69,24 @@
     tint=color;
     gl_PointSize=pointDiameter;
     if(mode!=0)return;
-    // Bound the support of very broad ellipses before projecting, identically for every method.
+    // Perspective projection and its Jacobian for each world-space covariance.
+    vec3 rel=p-camera;
+    float depth=-dot(eye,rel);
+    if(depth<.045){gl_Position=vec4(2.,2.,2.,1.);return;}
+    vec2 plane=vec2(dot(rel,u),dot(rel,v))/depth;
+    vec2 ndc=plane*2.*scale/sz;
+    gl_Position=vec4(ndc,0.,1.);
+    if(any(greaterThan(abs(ndc),vec2(1.)))){gl_Position=vec4(2.,2.,2.,1.);return;}
+    vec3 jx=u+plane.x*eye,jy=v+plane.y*eye;
     vec3 s=exp(logs*11.-10.);
-    s*=min(scale,min(8.,scale*.10)/max(s.x,max(s.y,s.z)));
+    s*=min(scale/depth,32./max(s.x,max(s.y,s.z)));
     vec3 k=(2.*corr-1.)*s.xxy*s.yzz;
     mat3 cov=mat3(s.x*s.x,k.x,k.y,k.x,s.y*s.y,k.z,k.y,k.z,s.z*s.z);
-    float aa=dot(u,cov*u)+.48,cc=dot(v,cov*v)+.48,bb=dot(u,cov*v);
+    float aa=dot(jx,cov*jx)+.35,cc=dot(jy,cov*jy)+.35,bb=dot(jx,cov*jy);
     bb=clamp(bb,-.999*sqrt(aa*cc),.999*sqrt(aa*cc));
     float det=max(aa*cc-bb*bb,.001);
     conic=vec3(cc,-2.*bb,aa)/det;
-    diameter=clamp(5.5*sqrt(max(aa,cc)),2.,80.);
+    diameter=clamp(5.5*sqrt(max(aa,cc)),2.,192.);
     gl_PointSize=diameter;
    }`,`#version 300 es
    precision highp float;
@@ -74,7 +112,7 @@
     frag=vec4(tint.rgb,tint.a*exp(-.5*q));
    }`);
   uniform={};
-  for(const k of ["u","v","eye","sz","pan","scale","pointDiameter","mode"])uniform[k]=gl.getUniformLocation(shader,k);
+  for(const k of ["u","v","eye","camera","sz","pan","scale","pointDiameter","mode"])uniform[k]=gl.getUniformLocation(shader,k);
   gl.clearColor(.067,.102,.137,1);gl.enable(gl.SCISSOR_TEST);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)
  }
  function request(path){
@@ -108,6 +146,7 @@
    gl.bufferData(gl.ARRAY_BUFFER,new Int16Array(bytes,4,n*3),gl.STATIC_DRAW);
    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,index,gl.STATIC_DRAW);obj.n=index.length
   }else{
+   if(!bytes.byteLength||bytes.byteLength%16)throw Error("Invalid 3DGS buffer");
    gl.bufferData(gl.ARRAY_BUFFER,bytes,gl.STATIC_DRAW);obj.n=bytes.byteLength/16;
    attr(1,4,gl.UNSIGNED_BYTE,6);attr(2,3,gl.UNSIGNED_BYTE,10);attr(3,3,gl.UNSIGNED_BYTE,13);
    const worker=obj.worker=new Worker("depth.js");
@@ -134,15 +173,17 @@
   muted.clear();
   const cloud=view==="points"||view==="structure";
   const shared=dual&&view==="structure"&&method==="nadir";
-  const keys=[scene+"-"+(cloud?"pw-points":view==="white"?"white":"ours")+".bin"];
+  const suffix=view==="gs"?"-walk.bin":".bin";
+  const keys=[scene+"-"+(cloud?"pw-points":view==="white"?"white":"ours")+suffix];
   if(dual&&!shared){
    const right=view==="structure"||method==="da3"?"depth":method+"-points";
-   keys.push(scene+"-"+(cloud?right:method)+".bin")
+   keys.push(scene+"-"+(cloud?right:method)+suffix)
   }
+
   $("#heightMode").hidden=true;
-  message("Loading home…");
+  message(view==="gs"?"Loading walkthrough…":"Loading home…");
   try{
-   const [info,...files]=await Promise.all([scene+".json?v=4",...keys].map(request));
+   const [info,...files]=await Promise.all([request(scene+".json?v=4"),...keys.map(k=>gpu.has(k)?null:request(k))]);
    if(id!==revision)return;
    if(!shader)init();
    for(const [k,o] of gpu)if(!keys.includes(k)){
@@ -173,14 +214,20 @@
     caption="DA3-Giant cloud · 2D footprint extruded to "+(high-low).toFixed(2)+" m for display"
    }else caption=!dual?"PanoWorld predictions":method==="nadir"?"NadirFloorNet footprints on a shared cloud":"PanoWorld and DA3-Giant point clouds"
   }else if(view==="points")caption=dual?"Shared point size · 25 mm voxel grid":"25 mm voxel grid";
-  else caption=view==="white"?"Assembled from predicted geometry":"3D Gaussian splats · Web preview";
+  else caption=view==="white"?"Assembled from predicted geometry":"WASD move · Q/E down/up · Shift faster";
   $("#modeInfo").textContent=caption
  }
  heights.onchange=()=>{updateCaption();invalidate()};
  function configure(){
   all("#modes button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.view===view));
   all("#homes button").forEach((b,i)=>b.setAttribute("aria-pressed",i===scene));
-  point.parentElement.hidden=fullCloud.parentElement.hidden=!["points","structure"].includes(view);
+  point.parentElement.hidden=!["points","structure"].includes(view);
+  fullCloud.parentElement.hidden=view!=="points";
+  const indoor=view==="gs";
+  $("#nextView").hidden=!indoor;
+  $("#plan").hidden=spin.hidden=indoor;
+  guide.textContent=indoor?"Drag to look · Scroll or pinch to move · Right-drag to pan":orbitGuide;
+  canvas.setAttribute("aria-label",indoor?"3DGS walkthrough. Drag to look. WASD to move, Q and E for height. Home to reset.":orbitLabel);
   if(view==="white")dual=false;
   pair.disabled=view==="white";pair.setAttribute("aria-pressed",dual);
   const options=view==="structure"?layouts:methods;
@@ -231,12 +278,14 @@
  function draw(now){
   frame=0;
   if(!active||!data||data.rev!==revision||document.hidden)return;
-  const dt=Math.min(50,now-last);last=now;
-  if(playing){yaw+=.000105*dt;frame=requestAnimationFrame(draw)}
+  const dt=clamp(now-last,0,50);last=now;
+  const indoor=view==="gs";
+  if(indoor&&(keysDown.size||travel)){step(dt);frame=requestAnimationFrame(draw)}
+  else if(!indoor&&playing){yaw+=.000105*dt;frame=requestAnimationFrame(draw)}
   else if(!dirty)return;
   dirty=false;
   // Adapt raster resolution only after sustained slow frames. Geometry and camera stay shared.
-  if(playing||pointers.size){
+  if((indoor?keysDown.size||travel:playing)||pointers.size){
    slowFrames=dt>27?slowFrames+1:Math.max(0,slowFrames-1);
    fastFrames=dt<18?fastFrames+1:0;
    if(slowFrames>=14){quality=Math.max(.64,quality-.18);slowFrames=0;fastFrames=0}
@@ -245,13 +294,24 @@
   const dpr=Math.min(devicePixelRatio,small.matches?1.6:1.35)*quality,stack=dual&&small.matches;
   const W=2*Math.round(canvas.clientWidth*dpr/2),H=2*Math.round(canvas.clientHeight*dpr/2);
   if(!W||!H)return;
+  const angle=indoor?heading-Math.PI/2:yaw,elevation=indoor?-tilt:pitch;
+  const u=[Math.cos(angle),Math.sin(angle),0],v=[-u[1]*Math.sin(elevation),u[0]*Math.sin(elevation),Math.cos(elevation)],eye=[u[1]*v[2],-u[0]*v[2],Math.sin(elevation)];
+  if(indoor){
+   // Leave the previous frame in place until both new buffers have sorted.
+   for(const o of data.objects){
+    if(!o.busy&&(!o.eye||eye.some((a,j)=>Math.abs(a-o.eye[j])>.00001))){
+     o.busy=true;o.eye=eye;o.worker.postMessage(eye)
+    }
+   }
+   if(data.objects.some(o=>!o.ready))return
+  }
   if(W!==canvas.width||H!==canvas.height){canvas.width=overlay.width=W;canvas.height=overlay.height=H}
   const w=dual&&!stack?W/2:W,h=stack?H/2:H;
-  const u=[Math.cos(yaw),Math.sin(yaw),0],v=[-u[1]*Math.sin(pitch),u[0]*Math.sin(pitch),Math.cos(pitch)],eye=[u[1]*v[2],-u[0]*v[2],Math.sin(pitch)];
   const span=Math.hypot(...data.info.span);
-  const s=Math.min(w*.88/span,h*.89/(span*(.74+Math.max(0,Math.sin(pitch)-.80)*1.27)+1.85))*zoom;
+  const s=indoor?h/(2*Math.tan(Math.PI/6)):Math.min(w*.88/span,h*.89/(span*(.74+Math.max(0,Math.sin(pitch)-.80)*1.27)+1.85))*zoom;
   const mode=["gs","points","structure","white"].indexOf(view);
   gl.uniform3fv(uniform.u,u);gl.uniform3fv(uniform.v,v);gl.uniform3fv(uniform.eye,eye);
+  gl.uniform3fv(uniform.camera,at);
   gl.uniform1i(uniform.mode,mode);gl.uniform1f(uniform.scale,s);gl.uniform2f(uniform.sz,w,h);
   gl.uniform2f(uniform.pan,px*w,py*h);
   // A shared CSS-pixel diameter for every cloud, independent of zoom and splat radii.
@@ -262,14 +322,9 @@
    const x=stack?0:w*i,y=stack?h*i:0;
    gl.scissor(x,H-h-y,w,h);gl.viewport(x,H-h-y,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
    gl.bindVertexArray(o.vao);
-   if(mode===0){
-    if(!o.busy&&(!o.eye||eye.some((a,j)=>Math.abs(a-o.eye[j])>(playing?.004:.00001)))){
-     o.busy=true;o.eye=eye;o.worker.postMessage(eye)
-    }
-    if(o.ready)gl.drawElements(gl.POINTS,o.n,gl.UNSIGNED_INT,0);
-    else gl.drawArrays(gl.POINTS,0,o.n)
-   }else if(mode===3)gl.drawElements(gl.TRIANGLES,o.n,gl.UNSIGNED_INT,0);
-   else gl.drawArrays(gl.POINTS,0,fullCloud.checked?o.n:o.cut);
+   if(mode===0)gl.drawElements(gl.POINTS,o.n,gl.UNSIGNED_INT,0);
+   else if(mode===3)gl.drawElements(gl.TRIANGLES,o.n,gl.UNSIGNED_INT,0);
+   else gl.drawArrays(gl.POINTS,0,(view==="structure"||fullCloud.checked)?o.n:o.cut);
    if(mode===2){
     ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
     lines(data.info[i?method:"ours"],u,v,x+w*(.5+px),y+h*(.5-py),s,dpr,i&&usesFootprints()&&heights.value==="fit"?data.info.depthPlanes:null);ctx.restore()
@@ -280,7 +335,7 @@
  function orbit(dx,dy){yaw-=dx*.007;pitch=clamp(pitch+dy*.006,.04,Math.PI/2);invalidate()}
  function magnify(f){zoom=clamp(zoom*f,.52,6);invalidate()}
  canvas.oncontextmenu=e=>e.preventDefault();
- canvas.onpointerdown=e=>{animate(false);canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,e)};
+ canvas.onpointerdown=e=>{canvas.focus({preventScroll:true});if(view!=="gs")animate(false);canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,e)};
  canvas.onpointermove=e=>{
   const prev=pointers.get(e.pointerId);if(!prev)return;
   pointers.set(e.pointerId,e);
@@ -288,14 +343,50 @@
   if(pointers.size===2){
    const q=[...pointers.values()].find(t=>t!==e);
    const length=p=>Math.max(1,Math.hypot(p.clientX-q.clientX,p.clientY-q.clientY));
-   magnify(length(e)/length(prev))
+   if(view==="gs"){travel+=Math.log(length(e)/length(prev))*1.4;invalidate()}
+   else magnify(length(e)/length(prev))
+  }else if(view==="gs"){
+   if(e.buttons===2)move(-dx*.003,0,dy*.003);
+   else{heading-=dx*.003;tilt=clamp(tilt-dy*.003,-1.47,1.47)}
+   invalidate()
   }else if(e.buttons===2||e.shiftKey){
    px+=dx/canvas.clientWidth*(dual&&!small.matches?2:1);py-=dy/canvas.clientHeight*(dual&&small.matches?2:1);invalidate()
   }else orbit(dx,dy)
  };
  canvas.onlostpointercapture=canvas.onpointerup=canvas.onpointercancel=e=>pointers.delete(e.pointerId);
- canvas.addEventListener("wheel",e=>{if((zoom<=.52&&e.deltaY>0)||(zoom>=6&&e.deltaY<0))return;e.preventDefault();animate(false);magnify(Math.exp(-clamp(e.deltaY,-120,120)*.0017))},{passive:false});
+ canvas.addEventListener("wheel",e=>{
+  if(view==="gs"){
+   if(e.ctrlKey&&e.deltaMode!==0)return;
+   e.preventDefault();travel=clamp(travel-clamp(e.deltaY*(e.deltaMode?16:1),-160,160)*.002,-1.2,1.2);invalidate();return
+  }
+  if((zoom<=.52&&e.deltaY>0)||(zoom>=6&&e.deltaY<0))return;e.preventDefault();animate(false);magnify(Math.exp(-clamp(e.deltaY,-120,120)*.0017))},{passive:false});
+ function release(){keysDown.clear();travel=0;pointers.clear()}
+ window.addEventListener("blur",release);
+ document.addEventListener("visibilitychange",release);
+ lab.addEventListener("focusout",e=>{if(!lab.contains(e.relatedTarget))release()});
+ window.addEventListener("keyup",e=>{
+  if(!keysDown.has(e.code))return;
+  const now=performance.now();
+  step(clamp(now-last,0,50));last=now;
+  keysDown.delete(e.code);invalidate()
+ });
+ lab.addEventListener("keydown",e=>{
+  if(view!=="gs"||e.ctrlKey||e.metaKey||e.altKey||e.target.closest("select,input"))return;
+  if(["KeyW","KeyS","KeyA","KeyD","KeyQ","KeyE","ShiftLeft","ShiftRight"].includes(e.code)){
+   e.preventDefault();
+   if(!keysDown.size)last=performance.now();
+   keysDown.add(e.code);invalidate()
+  }
+ });
  canvas.onkeydown=e=>{
+  if(view==="gs"){
+   if(e.key==="Home")place();
+   else if(e.key==="ArrowLeft")heading+=.085;
+   else if(e.key==="ArrowRight")heading-=.085;
+   else if(e.key==="ArrowDown"||e.key==="ArrowUp")tilt=clamp(tilt+(e.key==="ArrowUp"?.065:-.065),-1.47,1.47);
+   else return;
+   e.preventDefault();invalidate();return
+  }
   const key=e.key,move={ArrowLeft:[-14,0],ArrowRight:[14,0],ArrowUp:[0,14],ArrowDown:[0,-14]}[key];
   if(move)orbit(...move);else if(key==="Home")reset();else if(["+","=","-"].includes(key))magnify(key==="-"?.9:1.1);else return;
   e.preventDefault();animate(false)
@@ -311,7 +402,7 @@
  let savedDual=true;
  all("#modes button").forEach(b=>b.onclick=()=>{
   if(view!=="white")savedDual=dual;
-  view=b.dataset.view;dual=view==="white"?false:savedDual;configure()
+  release();view=b.dataset.view;dual=view==="white"?false:savedDual;configure()
  });
  menu.onchange=()=>{method=menu.value;load()};
  pair.onclick=()=>{dual=!dual;configure()};
@@ -322,6 +413,7 @@
   invalidate()
  };
  point.oninput();fullCloud.onchange=invalidate;
+ $("#nextView").onclick=()=>place((stop+1)%viewpoints[scene].length);
  $("#legend").onclick=e=>{
   const b=e.target.closest("button");if(!b)return;
   const k=b.dataset.layer;
@@ -343,8 +435,9 @@
   gpu.clear();gl=null;shader=null;active=true;load()
  });
  new ResizeObserver(invalidate).observe(canvas);
- new IntersectionObserver(([e])=>{
-  active=e.isIntersecting;
+ new IntersectionObserver(entries=>{
+  active=entries[entries.length-1].isIntersecting;
+  if(!active)release();
   if(active){if(!data||data.rev!==revision)load();else invalidate()}
  },{rootMargin:"160px"}).observe(canvas);
  animate(playing);reset();configure()
