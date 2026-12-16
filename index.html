@@ -13,7 +13,7 @@
 <meta property="og:url" content="https://jjrcn.github.io/PanoWorld-2.0/">
 <meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css?v=5">
-<link rel="stylesheet" href="explore.css?v=7">
+<link rel="stylesheet" href="explore.css?v=9">
 <script src="site.js?v=5" defer></script>
 <script src="explore.js?v=8" defer></script>
 </head>
@@ -100,21 +100,25 @@
 <div class="notes"><span id="guide">Drag to orbit &nbsp; · &nbsp; Scroll or pinch to zoom &nbsp; · &nbsp; Right-drag to pan</span><span id="modeInfo"></span></div>
 <details id="previewNotes">
 <summary>About these previews</summary>
+<div class="previewInputs">
+<p><strong>PanoWorld 2.0</strong> PanoWorld-Inverse directly processes <b>sparse 360° panoramas</b> and their camera poses. Each home shown here has seven panorama capture positions.</p>
+<p><strong>DA3-Giant</strong> For both depth and 3DGS inference, we convert the same seven panoramas into <b>42 perspective images</b>. Each camera position contributes six 90° views, one per cube face.</p>
+</div>
 <div class="previewGrid">
 <div>
 <h3>Point cloud</h3>
-<p><strong>DA3-Giant</strong> predicts depth from posed views of the input panoramas. We back-project the depth maps using the known camera poses, assign each point its source pixel’s RGB color and average positions and colors within 25 mm voxels.</p>
-<p>PanoWorld uses predicted positions along viewing rays. Splatter360 and AdaptSplat use Gaussian centers. All clouds share a 25 mm grid and the same on-screen point size. <b>Full cloud</b> restores the ceiling in both views.</p>
+<p><strong>DA3-Giant</strong> predicts depth from 518 × 518 perspective views. We back-project the depth maps using the known camera poses, assign each point its source pixel’s RGB color and average positions and colors within 25 mm voxels.</p>
+<p>PanoWorld 2.0 uses predicted positions along viewing rays. Splatter360 and AdaptSplat use Gaussian centers. All clouds share a 25 mm grid and the same on-screen point size. <b>Full cloud</b> restores the ceiling in both views.</p>
 </div>
 <div>
 <h3>3D Gaussian Splatting</h3>
-<p><strong>DA3-Giant</strong> produces the Gaussians through its own 3DGS head. It predicts image-plane and depth offsets for each Gaussian center. This is a separate output from the depth-based point cloud.</p>
+<p><strong>DA3-Giant</strong> uses 504 × 504 perspective views for its 3DGS head. It predicts image-plane and depth offsets for each Gaussian center. This is a separate output from the depth-based point cloud.</p>
 <p>In the version we evaluated, the adapter mixes camera-axis depth (Z-depth) with distance along a unit ray. We also observed unusually large depth offsets, some exceeding the underlying depth. Both can shift Gaussian centers away from reconstructed surfaces.</p>
 </div>
 <div>
 <h3>Scene structure</h3>
 <p><strong>RoomFormer and PolyRoom</strong> predict 2D footprints. We use the same floor and ceiling as in evaluation. For each home, we sample 128,000 DA3-Giant points and search for the densest 10 cm bands centered in the bottom and top quarters of the height distribution. Their medians give the floor and ceiling.</p>
-<p>PanoWorld predicts room elevations. NadirFloorNet uses its evaluation bounds on the PanoWorld cloud. All four DA3-based comparisons use the full DA3 cloud. V-DETR shows objects. SpatialLM shows architecture and objects.</p>
+<p>PanoWorld 2.0 predicts room elevations. NadirFloorNet uses its evaluation bounds on the PanoWorld 2.0 cloud. All four DA3-based comparisons use the full DA3 cloud. V-DETR shows objects. SpatialLM shows architecture and objects.</p>
 </div>
 <div>
 <h3>Walkthrough controls</h3>
