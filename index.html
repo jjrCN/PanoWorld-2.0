@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PanoWorld 2.0 · Closing the Loop for Whole-House Reconstruction and Generation</title>
+<meta name="description" content="Explore how PanoWorld 2.0 turns a set of posed panoramas into multiple structured, renderable 3D homes. A research project by KE Holdings Inc.">
+<meta name="theme-color" content="#0c1019">
+<link rel="canonical" href="https://jjrcn.github.io/PanoWorld-2.0/">
+<meta property="og:title" content="PanoWorld 2.0">
+<meta property="og:description" content="Closing the Loop for Whole-House Reconstruction and Generation">
+<meta property="og:image" content="https://jjrcn.github.io/PanoWorld-2.0/social.jpg">
+<meta property="og:url" content="https://jjrcn.github.io/PanoWorld-2.0/">
+<meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="explore.css?v=3">
+<script src="site.js?v=3" defer></script>
+<script src="explore.js?v=3" defer></script>
+</head>
+<body id="top">
+<header id="head"><div class="bar shell">
+<a class="brand" href="#top"><img src="mark.svg" alt="" width="34" height="34">PanoWorld <b>2.0</b></a>
+<button id="menu" aria-controls="links" aria-expanded="false" aria-label="Menu"><i></i><i></i></button>
+<nav id="links" aria-label="Main navigation">
+<a href="#film">Film</a><a href="#asset">3D asset</a><a href="#reconstruction">Reconstruction</a><a href="#tour">Panoramas</a><a href="#method">Method</a><a href="#results">Results</a>
+<a class="ext" href="https://github.com/jjrCN/PanoWorld-2.0">GitHub ↗</a>
+</nav></div></header>
+<main>
+<section id="hero">
+<img class="backdrop" alt="" src="interior.jpg" fetchpriority="high">
+<canvas id="dust" aria-hidden="true"></canvas>
+<div class="heroText">
+<p class="eyebrow">3D vision &nbsp; / &nbsp; Generative world models</p>
+<h1>PanoWorld <span>2.0</span></h1>
+<h2>Closing the Loop for Whole-House<br> Reconstruction and Generation</h2>
+<p class="deck">From one set of posed panoramas to many structured, renderable 3D homes.</p>
+<div class="byline"><p><span>Jinrang Jia</span><span>Yifeng Shi<sup title="Corresponding author" aria-label="Corresponding author">*</sup></span><span>Zhenjia Li</span><span>Mingwei Xing</span><span>Xinliang Wang</span></p>
+<div class="ke"><img src="ke.png" width="22" height="22" alt=""> KE Holdings Inc.</div></div>
+<div class="cta"><a class="primary" href="#film" id="watch"><svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 1L15 8 3 15Z"/></svg> Watch film</a><a href="https://github.com/jjrCN/PanoWorld-2.0">GitHub ↗</a></div>
+</div>
+<a class="cue" href="#asset">Explore the asset <span>↓</span></a>
+</section>
+<section id="film" class="dark"><div class="shell">
+<div class="row"><div><p class="eyebrow">Project film &nbsp; / &nbsp; 01:26</p><h2>From one home to many.</h2></div><a class="textlink" href="film-v12.mp4" download="PanoWorld-2.0.mp4">Download film · 1080p ↓</a></div>
+<div class="cinema">
+<video id="movie" playsinline controls preload="none" poster="cover.jpg" aria-label="PanoWorld 2.0 research film" src="film-v12.mp4"></video>
+<button id="play" aria-label="Play the project film"><svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor"><path d="M6 3L21 12 6 21Z"/></svg></button>
+</div>
+<div id="chapters" aria-label="Jump to a chapter">
+<button data-time="0"><small>00:00</small>Overview</button>
+<button data-time="6.5"><small>00:06</small>Reconstruct</button>
+<button data-time="15.6"><small>00:15</small>Edit</button>
+<button data-time="29"><small>00:29</small>Generate</button>
+<button data-time="35"><small>00:35</small>New assets</button>
+<button data-time="54"><small>00:54</small>Walkthrough</button>
+</div>
+<details><summary>Film notes &amp; music</summary><p>The source example uses ground-truth geometry to illustrate the editing controls. The film shows manually specified edits to that model. Generated branches use a shared geometry guide with different style references. The paper figures below show separate experiments.</p><p>Music · <a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1900042">Limit 70 by Kevin MacLeod</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Excerpt with adjusted levels and fades.</p></details>
+</div></section>
+<section id="asset"><div class="shell">
+<p class="eyebrow">Interactive asset &nbsp; / &nbsp; 01</p>
+<div class="split"><h2>One reconstruction,<br>three ways to see it.</h2><p>Drag any view to rotate all three together. The Gaussian scene renders the appearance of a generated home. Its predicted rooms, building elements and objects define the structure used to assemble the white model.</p></div>
+<div class="orbit" aria-label="Synchronized pre-rendered views">
+<figure><div class="spin" data-src="gs.webp"></div><figcaption><b>3D Gaussian Splatting</b>Appearance</figcaption></figure>
+<figure><div class="spin" data-src="structure.webp"></div><figcaption><b>Scene structure</b>Rooms, architecture and contents</figcaption></figure>
+<figure><div class="spin" data-src="white.webp"></div><figcaption><b>White model</b>Editable geometry</figcaption></figure>
+</div>
+<div class="playbar"><button id="spinToggle" aria-label="Play rotation">Play</button><input aria-label="Orbit angle" type="range" id="angle" min="0" max="59" value="4"><output id="deg" for="angle">24°</output></div>
+</div></section>
+<section id="reconstruction"><div class="shell">
+<p class="eyebrow">Interactive reconstruction &nbsp; / &nbsp; 02</p>
+<div class="split"><h2>Explore a home<br>from every angle.</h2><p>Choose a home and orbit the reconstruction. Switch views to see how the furniture and walls fit together, or compare two methods with the same camera.</p></div>
+<div id="lab">
+<div class="toolbelt">
+<div id="modes" role="group" aria-label="Representation">
+<button data-view="gs" aria-pressed="true">3DGS</button><button data-view="points">Point cloud</button><button data-view="structure">Scene structure</button><button data-view="white">White model</button>
+</div>
+<div class="pair">
+<button id="compare" aria-pressed="false"><svg width="18" height="16" viewBox="0 0 18 16" stroke="currentColor" fill="none" stroke-width="1.5" aria-hidden="true"><rect x="1" y="2" width="16" height="12" rx="2"/><path d="M9 2v12"/></svg>Compare</button>
+<select id="other" aria-label="Comparison method" hidden></select>
+</div>
+</div>
+<div class="stage">
+<canvas id="model" tabindex="0" aria-label="Reconstruction. Arrow keys to orbit, plus and minus to zoom, Home to reset."></canvas>
+<div id="labels" hidden><b>PanoWorld 2.0</b><b></b></div>
+<div id="status" role="status">Loading home…</div>
+<div id="legend"></div>
+</div>
+<div class="toolbelt lower">
+<div id="homes" role="group" aria-label="Choose a home"><button aria-pressed="true">Home 01</button><button>Home 02</button><button>Home 03</button></div>
+<div id="actions">
+<label hidden id="depthOption"><input type="checkbox" id="fullDepth">Full DA3 cloud</label>
+<label hidden>Point size <input type="range" aria-label="Point size" min="0.5" max="2.8" step=".1" value="1"></label>
+<button id="plan">Top view</button><button id="spin">Pause</button><button id="resetHome">Reset view</button>
+<button id="expand" aria-label="Full screen" title="Full screen"><svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M1 7V1H7M11 1H17V7M17 11V17H11M7 17H1V11"/></svg></button>
+</div>
+</div>
+</div>
+<div class="notes"><span>Drag to orbit &nbsp; · &nbsp; Scroll or pinch to zoom &nbsp; · &nbsp; Right-drag to pan</span><span id="modeInfo"></span></div>
+<details><summary>About these previews</summary>
+<p>These three evaluation scenes use compact, ceiling-cut previews for the web. The Gaussian view blends depth-sorted splats with view-independent color and opacity. For consistent browser performance, the largest projected standard deviation is limited to 10 cm in scene units or 8 display pixels, whichever is smaller. Point clouds show Gaussian centers except for DA3-Giant, which uses depth maps fused at known camera poses on a 25 mm voxel grid. The default cutaway uses the same height on both sides. Select “Full DA3 cloud” to include its ceiling and all remaining points. These previews illustrate the geometry and are not used to calculate paper metrics. The white model is a simplified mesh assembled from predicted structure.</p>
+<p>Structure comparisons show each method’s predictions on the same muted PanoWorld point cloud. NadirFloorNet, RoomFormer and PolyRoom show room polygons extruded to their evaluation height ranges. These heights are not independent ceiling predictions. PanoWorld uses its predicted floor and ceiling elevations. V-DETR shows objects. SpatialLM shows architecture and objects. Only the corresponding categories are shown in the PanoWorld view.</p>
+</details>
+</div></section>
+<section id="tour"><div class="shell">
+<p class="eyebrow">Interactive panoramas &nbsp; / &nbsp; 03</p>
+<div class="split"><h2>One room,<br>many styles.</h2><p>Look around the living room, then change the style without moving the camera. These generated 360° panoramas share a viewpoint and a geometry guide. Each belongs to a separate whole-house sequence.</p></div>
+<div id="viewer"><canvas id="pano" aria-label="Living room panorama. Use arrow keys to look around." tabindex="0"></canvas>
+<div class="hud"><span id="styleName" aria-live="polite">Nordic</span><button id="reset">Reset view ↺</button></div>
+<div class="hint">↔ &nbsp; Drag to look around</div></div>
+<div id="styles" aria-label="Choose an interior style"></div>
+</div></section>
+<section id="method"><div class="shell">
+<p class="eyebrow">Method</p>
+<h2>How the loop closes.</h2>
+<div class="steps">
+<article><small>01 &nbsp; PanoWorld-Inverse</small><h3>Reconstruct</h3><p>Given sparse panoramas and camera poses, a single forward pass recovers a Gaussian scene and explicit spatial structure. Room regions connect the building elements to the objects inside.</p></article>
+<article><small>02 &nbsp; PanoWorld-Edit</small><h3>Edit the geometry</h3><p>Keep the assembled white model for restyling, remove fine furnishings, rearrange large pieces, or change the floor plan. Each choice gives the generator a different geometric guide.</p></article>
+<article><small>03 &nbsp; PanoWorld</small><h3>Generate and repeat</h3><p>Geometry and a style reference guide a new set of panoramas. PanoWorld-Inverse reconstructs them at their target poses. Each new 3D asset can start another round.</p></article>
+</div>
+<div class="switches" id="diagrams"><button data-fig="teaser">Full loop</button><button data-fig="inverse">Network</button><button data-fig="diversity">Editing levels</button></div>
+<figure class="plate"><a href="teaser.webp" target="_blank" rel="noopener" aria-label="Open full-size figure"><img loading="lazy" src="teaser.webp" alt="PanoWorld 2.0 framework"><span>↗</span></a><figcaption></figcaption></figure>
+</div></section>
+<section id="results"><div class="shell">
+<p class="eyebrow">Evaluation</p>
+<div class="split"><h2>What survives<br>reconstruction?</h2><p>We evaluated the fine-tuned PanoWorld-Inverse on 500 held-out homes from a benchmark of 3,118 professionally furnished residences. PSNR measures input views. Structure scores are instance F1 at 0.50 IoU.</p></div>
+<dl><div><dt>Input-view PSNR</dt><dd>30.37 <small>dB</small></dd></div><div><dt>Room regions</dt><dd>87.47<small>%</small></dd></div><div><dt>Building elements</dt><dd>53.69<small>%</small></dd></div><div><dt>Scene contents</dt><dd>23.56<small>%</small></dd></div></dl>
+<div class="switches"><button data-fig="comparison">Reconstruction</button><button data-fig="rounds">Eight rounds</button></div>
+<figure class="plate"><a href="comparison.webp" target="_blank" rel="noopener" aria-label="Open full-size figure"><img loading="lazy" src="comparison.webp" alt="Reconstruction comparison"><span>↗</span></a><figcaption></figcaption></figure>
+<p class="limit"><strong>Where errors accumulate.</strong> Small objects remain difficult to locate precisely. In a separate test on ten homes, repeated generation and reconstruction gradually changed the geometry. Building elements and major furnishings drifted faster than room outlines.</p>
+</div></section>
+</main>
+<footer class="dark"><div class="shell"><div class="row"><div><p class="eyebrow">PanoWorld 2.0</p><h3>Closing the Loop for Whole-House<br> Reconstruction and Generation</h3></div><div class="footlinks"><a href="https://jjrcn.github.io/PanoWorld-project-home/">PanoWorld ↗</a><a href="https://github.com/jjrCN/PanoWorld-2.0">GitHub ↗</a><span>arXiv forthcoming</span></div></div>
+<div class="row base"><div class="ke"><img src="ke.png" width="22" height="22" alt="">KE Holdings Inc.</div><a href="#top">Back to top ↑</a></div></div></footer>
+</body></html>
