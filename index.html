@@ -12,10 +12,10 @@
 <meta property="og:image" content="https://jjrcn.github.io/PanoWorld-2.0/social.jpg">
 <meta property="og:url" content="https://jjrcn.github.io/PanoWorld-2.0/">
 <meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css?v=3">
-<link rel="stylesheet" href="explore.css?v=3">
-<script src="site.js?v=3" defer></script>
-<script src="explore.js?v=3" defer></script>
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="explore.css?v=4">
+<script src="site.js?v=4" defer></script>
+<script src="explore.js?v=4" defer></script>
 </head>
 <body id="top">
 <header id="head"><div class="bar shell">
@@ -60,11 +60,11 @@
 <p class="eyebrow">Interactive asset &nbsp; / &nbsp; 01</p>
 <div class="split"><h2>One reconstruction,<br>three ways to see it.</h2><p>Drag any view to rotate all three together. The Gaussian scene renders the appearance of a generated home. Its predicted rooms, building elements and objects define the structure used to assemble the white model.</p></div>
 <div class="orbit" aria-label="Synchronized pre-rendered views">
-<figure><div class="spin" data-src="gs.webp"></div><figcaption><b>3D Gaussian Splatting</b>Appearance</figcaption></figure>
-<figure><div class="spin" data-src="structure.webp"></div><figcaption><b>Scene structure</b>Rooms, architecture and contents</figcaption></figure>
-<figure><div class="spin" data-src="white.webp"></div><figcaption><b>White model</b>Editable geometry</figcaption></figure>
+<figure><canvas class="spin" width="600" height="494" aria-hidden="true"></canvas><figcaption><b>3D Gaussian Splatting</b>Appearance</figcaption></figure>
+<figure><canvas class="spin" width="600" height="494" aria-hidden="true"></canvas><figcaption><b>Scene structure</b>Rooms, architecture and contents</figcaption></figure>
+<figure><canvas class="spin" width="600" height="494" aria-hidden="true"></canvas><figcaption><b>White model</b>Editable geometry</figcaption></figure>
 </div>
-<div class="playbar"><button id="spinToggle" aria-label="Play rotation">Play</button><input aria-label="Orbit angle" type="range" id="angle" min="0" max="59" value="4"><output id="deg" for="angle">24°</output></div>
+<div class="playbar"><button id="spinToggle" aria-label="Pause rotation">Pause</button><input aria-label="Orbit angle" type="range" id="angle" min="0" max="358" value="0"><output id="deg" for="angle">0°</output></div>
 </div></section>
 <section id="reconstruction"><div class="shell">
 <p class="eyebrow">Interactive reconstruction &nbsp; / &nbsp; 02</p>
@@ -72,10 +72,10 @@
 <div id="lab">
 <div class="toolbelt">
 <div id="modes" role="group" aria-label="Representation">
-<button data-view="gs" aria-pressed="true">3DGS</button><button data-view="points">Point cloud</button><button data-view="structure">Scene structure</button><button data-view="white">White model</button>
+<button data-view="points" aria-pressed="true">Point cloud</button><button data-view="gs">3DGS</button><button data-view="structure">Scene structure</button><button data-view="white">White model</button>
 </div>
 <div class="pair">
-<button id="compare" aria-pressed="false"><svg width="18" height="16" viewBox="0 0 18 16" stroke="currentColor" fill="none" stroke-width="1.5" aria-hidden="true"><rect x="1" y="2" width="16" height="12" rx="2"/><path d="M9 2v12"/></svg>Compare</button>
+<button id="compare" aria-pressed="true"><svg width="18" height="16" viewBox="0 0 18 16" stroke="currentColor" fill="none" stroke-width="1.5" aria-hidden="true"><rect x="1" y="2" width="16" height="12" rx="2"/><path d="M9 2v12"/></svg>Compare</button>
 <select id="other" aria-label="Comparison method" hidden></select>
 </div>
 </div>
@@ -84,7 +84,11 @@
 <div id="labels" hidden><b>PanoWorld 2.0</b><b></b></div>
 <div id="status" role="status">Loading home…</div>
 <div id="legend"></div>
+
 </div>
+<label id="heightMode" hidden>Room height
+<select id="heights" aria-label="Room height"><option value="fit">DA3 surface peaks</option><option value="bounds">Evaluation bounds</option></select>
+</label>
 <div class="toolbelt lower">
 <div id="homes" role="group" aria-label="Choose a home"><button aria-pressed="true">Home 01</button><button>Home 02</button><button>Home 03</button></div>
 <div id="actions">
@@ -98,7 +102,7 @@
 <div class="notes"><span>Drag to orbit &nbsp; · &nbsp; Scroll or pinch to zoom &nbsp; · &nbsp; Right-drag to pan</span><span id="modeInfo"></span></div>
 <details><summary>About these previews</summary>
 <p>These three evaluation scenes use compact, ceiling-cut previews for the web. The Gaussian view blends depth-sorted splats with view-independent color and opacity. For consistent browser performance, the largest projected standard deviation is limited to 10 cm in scene units or 8 display pixels, whichever is smaller. Point clouds show Gaussian centers except for DA3-Giant, which uses depth maps fused at known camera poses on a 25 mm voxel grid. The default cutaway uses the same height on both sides. Select “Full DA3 cloud” to include its ceiling and all remaining points. These previews illustrate the geometry and are not used to calculate paper metrics. The white model is a simplified mesh assembled from predicted structure.</p>
-<p>Structure comparisons show each method’s predictions on the same muted PanoWorld point cloud. NadirFloorNet, RoomFormer and PolyRoom show room polygons extruded to their evaluation height ranges. These heights are not independent ceiling predictions. PanoWorld uses its predicted floor and ceiling elevations. V-DETR shows objects. SpatialLM shows architecture and objects. Only the corresponding categories are shown in the PanoWorld view.</p>
+<p>In structure comparisons, the four DA3-Giant combinations use their own fused DA3 point cloud. NadirFloorNet shares the PanoWorld cloud for context. RoomFormer and PolyRoom predict 2D footprints. By default we extrude them between the two dominant floor and ceiling levels of the DA3 cloud. Select “Evaluation bounds” to see the original minimum and maximum heights used in evaluation. These may include outliers. Neither option is a predicted room height. NadirFloorNet uses its evaluation range. PanoWorld uses its predicted floor and ceiling elevations. V-DETR shows objects. SpatialLM shows architecture and objects. Only the corresponding categories are shown in the PanoWorld view.</p>
 </details>
 </div></section>
 <section id="tour"><div class="shell">

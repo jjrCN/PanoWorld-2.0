@@ -63,7 +63,9 @@ summary{cursor:pointer}details p{margin-top:9px;max-width:850px}details a{text-d
 #asset{background:var(--milk)}
 .orbit,.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
 .orbit{cursor:ew-resize;touch-action:pan-y;user-select:none}
-.spin{width:100%;aspect-ratio:600/494;background-size:1000% 600%;background-repeat:no-repeat;mix-blend-mode:normal}
+.spin{width:100%;aspect-ratio:600/494;height:auto;background:url(orbit-poster.webp) left center/300% 100% no-repeat}
+.orbit figure:nth-child(2) .spin{background-position:center}
+.orbit figure:last-child .spin{background-position:right center}
 figcaption{color:var(--slate);font-size:15px}
 .orbit figcaption{text-align:center}
 .orbit b{color:var(--ink);font-size:20px;display:block;letter-spacing:-.03em}

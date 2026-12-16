@@ -29,31 +29,75 @@ function markChapter(){
 }
 movie.ontimeupdate=markChapter;markChapter();
 const orbit=$(".orbit"),angle=$("#angle"),turn=$("#spinToggle");
-const spins=all(".spin");
-const loadSpins=new IntersectionObserver(([entry])=>{
- if(entry.isIntersecting){for(const s of spins)s.style.backgroundImage="url("+s.dataset.src+")";loadSpins.disconnect()}
-},{rootMargin:"600px"});
-loadSpins.observe(orbit);
-let spinId;
+// One decoded frame holds the three matched renders. Split it only at display time.
+const spins=all(".spin"),panels=spins.map(el=>el.getContext("2d"));
+const reel=document.createElement("video"),count=359,rate=40;
+reel.muted=true;reel.playsInline=true;reel.loop=true;reel.preload="auto";
+let running=!motion.matches,inView=false,loaded=false,pending=null,callback=0;
+const nativeFrames=typeof reel.requestVideoFrameCallback==="function";
+function showAngle(n){
+ angle.value=n;$("#deg").textContent=Math.round(n*360/count)+"°"
+}
+function paintOrbit(time){
+ if(reel.readyState<2||reel.seeking)return;
+ for(let i=0;i<3;i++)panels[i].drawImage(reel,600*i,0,600,494,0,0,600,494);
+ if(pending===null)showAngle(Math.floor(time*rate+.0001)%count)
+}
+function nextFrame(){
+ if(callback||reel.paused||!inView||document.hidden)return;
+ const tick=(_,meta)=>{callback=0;paintOrbit(meta?.mediaTime??reel.currentTime);nextFrame()};
+ callback=nativeFrames?reel.requestVideoFrameCallback(tick):requestAnimationFrame(tick)
+}
+function updateOrbit(){
+ const play=running&&inView&&!document.hidden;
+ turn.textContent=running?"Pause":"Play";
+ turn.setAttribute("aria-label",turn.textContent+" rotation");
+ if(!play){
+  reel.pause();
+  if(callback){
+   if(nativeFrames)reel.cancelVideoFrameCallback(callback);else cancelAnimationFrame(callback);
+   callback=0
+  }
+ }else{
+  reel.play().then(nextFrame).catch(err=>{
+   if(err.name!=="AbortError"){running=false;updateOrbit()}
+  })
+ }
+}
+function preloadOrbit(){
+ if(loaded)return;
+ loaded=true;reel.src="orbit-359.mp4"
+}
+function seekOrbit(){
+ if(pending===null||reel.readyState<1||reel.seeking)return;
+ const t=(pending+.1)/rate;pending=null;reel.currentTime=t
+}
 function orient(n){
- n=((Math.round(n)%60)+60)%60;
- for(const s of spins)s.style.backgroundPosition=(n%10)*100/9+"% "+Math.floor(n/10)*20+"%";
- angle.value=n;$("#deg").textContent=Math.round(360*n*6/359)+"°";
+ preloadOrbit();pending=((Math.round(n)%count)+count)%count;showAngle(pending);seekOrbit()
 }
-function pause(){clearInterval(spinId);spinId=null;turn.textContent="Play";turn.setAttribute("aria-label","Play rotation")}
-function rotate(){
- if(spinId)return pause();
- spinId=setInterval(()=>orient(+angle.value+1),130);
- turn.textContent="Pause";turn.setAttribute("aria-label","Pause rotation")
-}
-turn.onclick=rotate;angle.oninput=()=>{pause();orient(+angle.value)};orient(+angle.value);
-new IntersectionObserver(([e])=>{if(!e.isIntersecting)pause()}).observe(orbit);
+function pause(){running=false;updateOrbit()}
+reel.onplaying=nextFrame;
+reel.onloadedmetadata=seekOrbit;
+reel.onloadeddata=()=>paintOrbit(reel.currentTime);
+reel.onseeked=()=>{if(pending!==null)seekOrbit();else paintOrbit(reel.currentTime)};
+reel.onerror=()=>{pause();turn.title="Reload rotation";loaded=false};
+turn.onclick=()=>{preloadOrbit();running=!running;updateOrbit()};
+angle.oninput=()=>{pause();orient(+angle.value)};
+const warm=new IntersectionObserver(([e])=>{if(e.isIntersecting){preloadOrbit();warm.disconnect()}},{rootMargin:"450px"});
+warm.observe(orbit);
+new IntersectionObserver(([e])=>{
+ inView=e.isIntersecting;
+ if(inView)preloadOrbit();
+ updateOrbit()
+}).observe(orbit);
+document.addEventListener("visibilitychange",updateOrbit);
+motion.addEventListener("change",()=>{running=!motion.matches;updateOrbit()});
 function drag(el,fn,start=()=>{}){
  let x,y;
  el.onpointerdown=e=>{if(!e.isPrimary)return;el.setPointerCapture(e.pointerId);x=e.clientX;y=e.clientY;start()};
  el.onpointermove=e=>{if(!el.hasPointerCapture(e.pointerId))return;fn(e.clientX-x,e.clientY-y);x=e.clientX;y=e.clientY}
 }
-let pos;drag(orbit,dx=>orient(pos+=dx/Math.max(5,orbit.clientWidth/95)),()=>{pause();pos=+angle.value});
+let pos;drag(orbit,dx=>orient(pos+=dx*count/Math.max(460,orbit.clientWidth*.72)),()=>{pause();pos=+angle.value});
 const descriptions={
  teaser:"The reconstruction network runs twice. First it recovers a source asset. Then it reconstructs each new panorama sequence as a separate asset.",
  inverse:"Predicted Gaussian centers anchor features in a multiscale voxel pyramid. Room queries exchange geometric information with building and content queries.",

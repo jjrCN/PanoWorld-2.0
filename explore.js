@@ -1,14 +1,14 @@
 "use strict";
 (()=>{
  const canvas=$("#model"),lab=$("#lab"),status=$("#status"),menu=$("#other"),pair=$("#compare"),spin=$("#spin"),point=$("#actions input[type=range]"),fullDepth=$("#fullDepth");
- const methods={da3:"DA3-Giant",s360:"Splatter360",mvp:"MVP",adapt:"AdaptSplat"};
+ const methods={da3:"DA3-Giant",s360:"Splatter360",adapt:"AdaptSplat"};
  const layouts={nadir:"NadirFloorNet",room:"DA3-Giant + RoomFormer",poly:"DA3-Giant + PolyRoom",vdetr:"DA3-Giant + V-DETR",spatial:"DA3-Giant + SpatialLM"};
  const palette={rooms:["Rooms","#64efdb"],wall:["Walls","#b197ff"],window:["Windows","#67c7ff"],door:["Doors","#ff859a"],opening:["Openings","#d4dcef"],objects:["Objects","#ffbf65"]};
  const overlay=document.createElement("canvas");
  overlay.style.cssText="position:absolute;inset:0;pointer-events:none;width:100%;height:100%";canvas.after(overlay);
  const ctx=overlay.getContext("2d");
  const small=matchMedia("(max-width:660px)");
- let gl,shader,uniform,active=false,view="gs",scene=0,dual=false,method="da3",data=null,revision=0;
+ let gl,shader,uniform,active=false,view="points",scene=0,dual=true,method="da3",data=null,revision=0;
  let quality=1,slowFrames=0,fastFrames=0;
  let yaw,pitch,zoom,px,py,playing=!motion.matches,frame=0,last=0,dirty=true;
  const memorized=new Map(),gpu=new Map(),pointers=new Map();
@@ -133,28 +133,47 @@
   if(!active)return;
   muted.clear();
   const keys=[scene+"-"+(view==="white"?"white":"ours")+".bin"];
-  const depth=dual&&view==="points"&&method==="da3";
-  if(dual&&view!=="structure")keys.push(scene+"-"+(depth?"depth":method)+".bin");
+  const depth=dual&&((view==="points"&&method==="da3")||(view==="structure"&&method!=="nadir"));
+  if(dual&&(view!=="structure"||depth))keys.push(scene+"-"+(depth?"depth":method)+".bin");
   fullDepth.parentElement.hidden=!depth;
+  $("#heightMode").hidden=true;
   message("Loading home…");
   try{
-   const [info,...files]=await Promise.all([scene+".json?v=3",...keys].map(request));
+   const [info,...files]=await Promise.all([scene+".json?v=4",...keys].map(request));
    if(id!==revision)return;
    if(!shader)init();
    for(const [k,o] of gpu)if(!keys.includes(k)){
     o.worker?.terminate();gl.deleteVertexArray(o.vao);gl.deleteBuffer(o.elem);gl.deleteBuffer(o.buf);gpu.delete(k)
    }
    const objects=keys.map((key,i)=>model(key,files[i]));
-   if(dual&&view==="structure")objects.push(objects[0]);
+   if(dual&&view==="structure"&&!depth)objects.push(objects[0]);
    data={info,objects,rev:id};
    lab.classList.toggle("dual",dual);
    $("#labels").hidden=!dual;
    $("#labels b+b").textContent=(view==="structure"?layouts:methods)[method];
    $("#legend").innerHTML=categories().map(k=>'<button aria-pressed="true" data-layer="'+k+'"><i style="background:'+palette[k][1]+'"></i>'+palette[k][0]+'</button>').join("");
-   $("#modeInfo").textContent=depth?"PanoWorld centers · DA3-Giant fused depth (25 mm)":view==="structure"?(dual&&categories()[0]==="rooms"?"Predicted room heights vs. extruded evaluation footprints":"Predictions over a shared reference cloud"):view==="points"?"Point cloud of Gaussian centers":view==="white"?"Assembled from predicted geometry":"3D Gaussian splats · Web preview";
+   $("#heightMode").hidden=!usesFootprints();
+   updateCaption();
    message("");invalidate()
   }catch(e){if(id===revision){console.error(e);message(e.message.startsWith("WebGL")?e.message:"Could not load this view. Select a home to retry.")}}
  }
+ function usesFootprints(){
+  return view==="structure"&&dual&&(method==="room"||method==="poly")
+ }
+ const heights=$("#heights");
+ function updateCaption(){
+  let caption;
+  if(view==="structure"){
+   if(usesFootprints()){
+    const rooms=data.info[method];
+    const [low,high]=heights.value==="fit"?data.info.depthPlanes:[rooms.rooms[0][0][2],rooms.ceilings[0]];
+    caption="DA3-Giant cloud · 2D footprint extruded to "+(high-low).toFixed(2)+" m for display"
+   }else caption=!dual?"PanoWorld predictions":method==="nadir"?"NadirFloorNet footprints on a shared cloud":"PanoWorld and DA3-Giant point clouds"
+  }else if(view==="points")caption=dual&&method==="da3"?"PanoWorld centers · DA3-Giant fused depth (25 mm)":"Point cloud of Gaussian centers";
+  else caption=view==="white"?"Assembled from predicted geometry":"3D Gaussian splats · Web preview";
+  $("#modeInfo").textContent=caption
+ }
+ heights.onchange=()=>{updateCaption();invalidate()};
  function configure(){
   all("#modes button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.view===view));
   all("#homes button").forEach((b,i)=>b.setAttribute("aria-pressed",i===scene));
@@ -167,7 +186,7 @@
   menu.hidden=!dual;
   load()
  }
- function lines(o,u,v,x,y,s,dpr){
+ function lines(o,u,v,x,y,s,dpr,planes){
   const proj=p=>[x+s*(p[0]*u[0]+p[1]*u[1]),y-s*(p[0]*v[0]+p[1]*v[1]+p[2]*v[2])];
   for(const k of categories()){
    if(muted.has(k))continue;
@@ -182,9 +201,9 @@
      ctx.globalAlpha={sides:.6,floor:.82,ceiling:1}[layer];
      ctx.beginPath();
      rooms.forEach((ring,i)=>{
-      const upper=o.ceilings[i];
+      const upper=planes?.[1]??o.ceilings[i];
       ring.forEach((p,j)=>{
-       const lo=proj(p),hi=proj([p[0],p[1],upper]);
+       const lo=proj(planes?[p[0],p[1],planes[0]]:p),hi=proj([p[0],p[1],upper]);
        if(layer==="sides"){ctx.moveTo(...lo);ctx.lineTo(...hi)}
        else{
         const pt=layer==="floor"?lo:hi;
@@ -249,7 +268,7 @@
    else gl.drawArrays(gl.POINTS,0,o.cut&&!fullDepth.checked?o.cut:o.n);
    if(mode===2){
     ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
-    lines(data.info[i?method:"ours"],u,v,x+w*(.5+px),y+h*(.5-py),s,dpr);ctx.restore()
+    lines(data.info[i?method:"ours"],u,v,x+w*(.5+px),y+h*(.5-py),s,dpr,i&&usesFootprints()&&heights.value==="fit"?data.info.depthPlanes:null);ctx.restore()
    }
   })
  }
@@ -279,13 +298,17 @@
  };
  all("#homes button").forEach((b,i)=>{
   b.onclick=()=>{scene=i;reset();configure()};
-  request(i+".json?v=3").then(o=>{
+  request(i+".json?v=4").then(o=>{
    const [w,h]=o.span;
    const polygons=o.ours.rooms.map(r=>'<polygon points="'+r.map(p=>p[0]+','+(-p[1])).join(" ")+'"/>').join("");
    b.insertAdjacentHTML("afterbegin",'<svg aria-hidden="true" viewBox="'+[-w/2-.3,-h/2-.3,w+.6,h+.6].join(" ")+'" stroke="currentColor" stroke-width=".32" fill="currentColor" fill-opacity=".12">'+polygons+'</svg>')
   }).catch(()=>{})
  });
- all("#modes button").forEach(b=>b.onclick=()=>{view=b.dataset.view;configure()});
+ let savedDual=true;
+ all("#modes button").forEach(b=>b.onclick=()=>{
+  if(view!=="white")savedDual=dual;
+  view=b.dataset.view;dual=view==="white"?false:savedDual;configure()
+ });
  menu.onchange=()=>{method=menu.value;load()};
  pair.onclick=()=>{dual=!dual;configure()};
  spin.onclick=()=>animate(!playing);point.oninput=invalidate;fullDepth.onchange=invalidate;

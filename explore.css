@@ -62,3 +62,7 @@
 #lab #depthOption{cursor:pointer}
 @media(max-width:1100px){#actions{flex-wrap:wrap;justify-content:center;gap:3px}.lower{justify-content:center}}
 @media(max-width:660px){#actions #depthOption{min-height:30px}}
+
+#heightMode{display:flex;align-items:center;gap:12px;justify-content:center;background:#eff5f3;color:var(--teal);padding:7px 10px}
+#heightMode select{min-height:32px;padding:5px 10px;border-color:#c5d9d5}
+#actions #depthOption{flex-shrink:0}
