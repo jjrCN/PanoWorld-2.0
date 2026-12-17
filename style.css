@@ -38,8 +38,8 @@ h2{font-size:clamp(40px,4.3vw,70px);line-height:1.04;letter-spacing:-.052em;font
 .byline p{display:flex;flex-wrap:wrap;gap:3px 24px;justify-content:center;font-size:16px;font-weight:500;letter-spacing:-.01em}
 .ke{gap:8px;justify-content:center;font-size:15px;color:#e7e8eb}
 .byline .ke{margin-top:12px}
-.cta{justify-content:center;gap:12px;margin-top:29px}
-.cta a{display:flex;align-items:center;justify-content:center;gap:9px;padding:12px 26px;border-radius:40px;line-height:1.4;border:1px solid #ffffff65;font-size:15px;font-weight:550;background:#10151e77}
+.cta{flex-wrap:wrap;justify-content:center;gap:12px;margin-top:29px}
+.cta a{white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:9px;padding:12px 26px;border-radius:40px;line-height:1.4;border:1px solid #ffffff65;font-size:15px;font-weight:550;background:#10151e77}
 .cta a.primary{background:#fff;color:var(--night)}
 .cta a:hover,#play:hover svg{background:#ffd0ba;color:var(--night)}
 .cue{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);font-size:14px;color:#e6e6eb;white-space:nowrap}
@@ -106,7 +106,7 @@ dd small{font-size:.58em;letter-spacing:-.04em}
 .limit{margin:44px auto 0}
 footer{padding-bottom:40px}
 .footlinks{gap:28px;font-size:16px}
-.footlinks span,.base{color:#aeb8c4}
+.base{color:#aeb8c4}
 .base{margin-top:60px;padding-top:26px;border-top:1px solid #fff2;font-size:14px}
 @media(max-width:850px){
 .bar{height:60px}#menu{display:grid;gap:6px;padding:15px 6px}#menu i{background:white;width:23px;height:2px}
@@ -125,6 +125,9 @@ nav{display:none;position:absolute;top:60px;inset-inline:0;background:var(--nigh
 .plate a{padding:5px;border-radius:5px}.plate span{top:2px;right:2px;width:24px;height:24px}
 .switches button{font-size:13px;padding:8px 11px}.switches{gap:0}
 dl{grid-template-columns:repeat(2,1fr)}dt{font-size:14px}.footlinks{gap:18px}
+}
+@media(max-width:400px){
+.cta{gap:8px}.cta a{padding:11px clamp(8px,calc(14vw - 36px),19px);gap:5px}
 }
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*{transition:none!important}}
 #hero.lit .backdrop{opacity:.23}
