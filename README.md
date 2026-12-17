@@ -12,6 +12,8 @@
 <p align="center">
   <a href="https://jjrcn.github.io/PanoWorld-2.0/"><strong>Project page ↗</strong></a> &nbsp; / &nbsp;
   <a href="https://arxiv.org/abs/2612.26339"><strong>arXiv ↗</strong></a> &nbsp; / &nbsp;
+  <a href="https://huggingface.co/spaces/JiaJinrang/PanoWorld-2.0"><strong>Hugging Face Space ↗</strong></a> &nbsp; / &nbsp;
+  <a href="#citation"><strong>BibTeX</strong></a><br>
   <a href="https://jjrcn.github.io/PanoWorld-2.0/#film">Watch the film</a> &nbsp; / &nbsp;
   <a href="https://jjrcn.github.io/PanoWorld-2.0/#asset">Rotate a 3D home</a> &nbsp; / &nbsp;
   <a href="https://jjrcn.github.io/PanoWorld-2.0/#tour">Explore 360° panoramas</a>
@@ -39,3 +41,17 @@ What would the same home look like with a different interior, a rearranged livin
 ## Availability
 
 The [project page](https://jjrcn.github.io/PanoWorld-2.0/) hosts the film, interactive visualizations and selected figures. The paper is available on [arXiv:2612.26339](https://arxiv.org/abs/2612.26339). The main branch currently contains the project overview only. Code, model weights and datasets are not included.
+
+## Citation
+
+```bibtex
+@misc{jia2026panoworld20closingloop,
+  title={PanoWorld 2.0: Closing the Loop for Whole-House Reconstruction and Generation},
+  author={Jinrang Jia and Yifeng Shi and Zhenjia Li and Mingwei Xing and Xinliang Wang},
+  year={2026},
+  eprint={2612.26339},
+  archivePrefix={arXiv},
+  primaryClass={cs.CV},
+  url={https://arxiv.org/abs/2612.26339},
+}
+```
