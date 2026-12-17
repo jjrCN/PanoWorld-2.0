@@ -245,3 +245,31 @@ async function cloud(){
  hero.classList.add("lit")
 }
 cloud().catch(console.warn);
+
+const copyBib=$("#copy-bib"),bibtex=$("#bibtex"),copyHelp=$("#copy-help");
+let copyReset;
+copyBib.onclick=async()=>{
+ const label=copyBib.querySelector("span");
+ clearTimeout(copyReset);
+ copyHelp.textContent="";
+ try{
+  await navigator.clipboard.writeText(bibtex.textContent);
+  label.textContent="Copied!";
+ }catch{
+  const range=document.createRange();
+  range.selectNodeContents(bibtex);
+  const selection=window.getSelection();
+  selection.removeAllRanges();
+  selection.addRange(range);
+  let copied=false;
+  try{copied=document.execCommand("copy")}catch{}
+  if(copied){
+   selection.removeAllRanges();
+   label.textContent="Copied!";
+  }else{
+   label.textContent="Copy BibTeX";
+   copyHelp.textContent="The citation is selected. Use your device’s Copy command.";
+  }
+ }
+ copyReset=setTimeout(()=>{label.textContent="Copy BibTeX"},2200);
+};

@@ -12,9 +12,9 @@
 <meta property="og:image" content="https://jjrcn.github.io/PanoWorld-2.0/social.jpg">
 <meta property="og:url" content="https://jjrcn.github.io/PanoWorld-2.0/">
 <meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css?v=8">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css?v=9">
 <link rel="stylesheet" href="explore.css?v=10">
-<script src="site.js?v=6" defer></script>
+<script src="site.js?v=7" defer></script>
 <script src="explore.js?v=10" defer></script>
 </head>
 <body id="top">
@@ -22,7 +22,7 @@
 <a class="brand" href="#top"><img src="mark.svg" alt="" width="34" height="34">PanoWorld <b>2.0</b></a>
 <button id="menu" aria-controls="links" aria-expanded="false" aria-label="Menu"><i></i><i></i></button>
 <nav id="links" aria-label="Main navigation">
-<a href="#film">Film</a><a href="#asset">3D asset</a><a href="#reconstruction">Reconstruction</a><a href="#tour">Panoramas</a><a href="#method">Method</a><a href="#results">Results</a>
+<a href="#film">Film</a><a href="#asset">3D asset</a><a href="#reconstruction">Reconstruction</a><a href="#tour">Panoramas</a><a href="#method">Method</a><a href="#results">Results</a><a href="#citation">Cite</a>
 <a class="ext" href="https://arxiv.org/abs/2612.26339" target="_blank" rel="noopener noreferrer">arXiv ↗</a>
 <a href="https://github.com/jjrCN/PanoWorld-2.0">GitHub ↗</a>
 </nav></div></header>
@@ -43,7 +43,7 @@
 <a class="author-link" href="https://scholar.google.com/citations?user=IX_j3OEAAAAJ&amp;hl=zh-CN" target="_blank" rel="noopener noreferrer" aria-label="Xinliang Wang — Google Scholar (opens in a new tab)">Xinliang Wang<svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
 </p>
 <div class="ke"><img src="ke.png" width="22" height="22" alt=""> KE Holdings Inc.</div></div>
-<div class="cta"><a class="primary" href="#film" id="watch"><svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 1L15 8 3 15Z"/></svg> Watch film</a><a href="https://arxiv.org/abs/2612.26339" target="_blank" rel="noopener noreferrer">arXiv ↗</a><a href="https://github.com/jjrCN/PanoWorld-2.0">GitHub ↗</a></div>
+<div class="cta"><a class="primary" href="#film" id="watch"><svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 1L15 8 3 15Z"/></svg> Watch film</a><a href="https://arxiv.org/abs/2612.26339" target="_blank" rel="noopener noreferrer">arXiv ↗</a><a href="https://github.com/jjrCN/PanoWorld-2.0">GitHub ↗</a><a href="https://huggingface.co/spaces/JiaJinrang/PanoWorld-2.0" target="_blank" rel="noopener noreferrer">Hugging Face ↗</a></div>
 </div>
 <a class="cue" href="#asset">Explore the asset <span>↓</span></a>
 </section>
@@ -167,7 +167,25 @@
 <figure class="plate"><a href="comparison.webp" target="_blank" rel="noopener" aria-label="Open full-size figure"><img loading="lazy" src="comparison.webp" alt="Reconstruction comparison"><span>↗</span></a><figcaption></figcaption></figure>
 <p class="limit"><strong>Where errors accumulate.</strong> Small objects remain difficult to locate precisely. In a separate test on ten homes, repeated generation and reconstruction gradually changed the geometry. Building elements and major furnishings drifted faster than room outlines.</p>
 </div></section>
+<section id="citation" aria-labelledby="citation-title"><div class="shell">
+<div class="cite-head">
+<h2 id="citation-title">Citation</h2>
+<button id="copy-bib" type="button" aria-controls="bibtex">
+<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="7" y="7" width="11" height="11" rx="2"/><path d="M4 13a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2"/></svg>
+<span aria-live="polite">Copy BibTeX</span></button>
+</div>
+<pre><code id="bibtex">@misc{jia2026panoworld20closingloop,
+  title={PanoWorld 2.0: Closing the Loop for Whole-House Reconstruction and Generation},
+  author={Jinrang Jia and Yifeng Shi and Zhenjia Li and Mingwei Xing and Xinliang Wang},
+  year={2026},
+  eprint={2612.26339},
+  archivePrefix={arXiv},
+  primaryClass={cs.CV},
+  url={https://arxiv.org/abs/2612.26339},
+}</code></pre>
+<p id="copy-help" role="status"></p>
+</div></section>
 </main>
-<footer class="dark"><div class="shell"><div class="row"><div><p class="eyebrow">PanoWorld 2.0</p><h3>Closing the Loop for Whole-House<br> Reconstruction and Generation</h3></div><div class="footlinks"><a href="https://jjrcn.github.io/PanoWorld-project-home/">PanoWorld ↗</a><a href="https://github.com/jjrCN/PanoWorld-2.0">GitHub ↗</a><a href="https://arxiv.org/abs/2612.26339" target="_blank" rel="noopener noreferrer">arXiv ↗</a></div></div>
+<footer class="dark"><div class="shell"><div class="row"><div><p class="eyebrow">PanoWorld 2.0</p><h3>Closing the Loop for Whole-House<br> Reconstruction and Generation</h3></div><div class="footlinks"><a href="https://jjrcn.github.io/PanoWorld-project-home/">PanoWorld ↗</a><a href="https://github.com/jjrCN/PanoWorld-2.0">GitHub ↗</a><a href="https://arxiv.org/abs/2612.26339" target="_blank" rel="noopener noreferrer">arXiv ↗</a><a href="https://huggingface.co/spaces/JiaJinrang/PanoWorld-2.0" target="_blank" rel="noopener noreferrer">Hugging Face Space ↗</a></div></div>
 <div class="row base"><div class="ke"><img src="ke.png" width="22" height="22" alt="">KE Holdings Inc.</div><a href="#top">Back to top ↑</a></div></div></footer>
 </body></html>
