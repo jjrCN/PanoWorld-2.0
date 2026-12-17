@@ -11,6 +11,7 @@
 
 <p align="center">
   <a href="https://jjrcn.github.io/PanoWorld-2.0/"><strong>Project page ↗</strong></a> &nbsp; / &nbsp;
+  <a href="https://arxiv.org/abs/2612.26339"><strong>arXiv ↗</strong></a> &nbsp; / &nbsp;
   <a href="https://jjrcn.github.io/PanoWorld-2.0/#film">Watch the film</a> &nbsp; / &nbsp;
   <a href="https://jjrcn.github.io/PanoWorld-2.0/#asset">Rotate a 3D home</a> &nbsp; / &nbsp;
   <a href="https://jjrcn.github.io/PanoWorld-2.0/#tour">Explore 360° panoramas</a>
@@ -37,4 +38,4 @@ What would the same home look like with a different interior, a rearranged livin
 
 ## Availability
 
-The [project page](https://jjrcn.github.io/PanoWorld-2.0/) hosts the film, interactive visualizations and selected figures. The arXiv link will be added when the preprint is available. The main branch currently contains the project overview only. Code, model weights and datasets are not included.
+The [project page](https://jjrcn.github.io/PanoWorld-2.0/) hosts the film, interactive visualizations and selected figures. The paper is available on [arXiv:2612.26339](https://arxiv.org/abs/2612.26339). The main branch currently contains the project overview only. Code, model weights and datasets are not included.
