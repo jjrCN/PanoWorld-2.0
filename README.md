@@ -12,7 +12,6 @@
 <p align="center">
   <a href="https://jjrcn.github.io/PanoWorld-2.0/"><strong>Project page ↗</strong></a> &nbsp; / &nbsp;
   <a href="https://arxiv.org/abs/2612.26339"><strong>arXiv ↗</strong></a> &nbsp; / &nbsp;
-  <a href="https://huggingface.co/spaces/JiaJinrang/PanoWorld-2.0"><strong>Hugging Face Space ↗</strong></a> &nbsp; / &nbsp;
   <a href="#citation"><strong>BibTeX</strong></a><br>
   <a href="https://jjrcn.github.io/PanoWorld-2.0/#film">Watch the film</a> &nbsp; / &nbsp;
   <a href="https://jjrcn.github.io/PanoWorld-2.0/#asset">Rotate a 3D home</a> &nbsp; / &nbsp;
