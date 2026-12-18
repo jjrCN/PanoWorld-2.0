@@ -129,8 +129,8 @@ nav{display:none;position:absolute;top:60px;inset-inline:0;background:var(--nigh
 @media(min-width:621px) and (max-width:700px){.cta a{padding-inline:16px}}
 @media(max-width:620px){
 #hero{min-height:max(655px,100svh)}.heroText{padding:90px 14px 80px}h1{font-size:13.35vw}#hero h2{font-size:5.85vw;line-height:1.17}.deck{font-size:16px;max-width:360px}.eyebrow{font-size:10px}
-.byline{padding:17px 0 0}.byline p{max-width:315px;margin-inline:auto;font-size:14px;gap:6px 15px}.cta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:22px auto 0;gap:9px;max-width:346px}
-.cta a{font-size:14px;padding:11px 4px;gap:6px}
+.byline{padding:17px 0 0}.byline p{max-width:315px;margin-inline:auto;font-size:14px;gap:6px 15px}.cta{margin:22px auto 0;gap:8px}
+.cta a{font-size:14px;padding:11px clamp(8px,calc(14vw - 36px),19px);gap:5px}
 :root{font-size:16px}.cue{bottom:20px}.split{margin-bottom:28px}.cinema{margin-top:22px}
 #chapters button{font-size:14px}#styles button{font-size:12px}
 .orbit{grid-template-columns:repeat(2,1fr);gap:16px 2px}.orbit figure:first-child{grid-column:span 2;width:78%;margin:auto}.orbit figcaption{line-height:1.35}.playbar{margin-top:26px}.orbit b{font-size:14px}
