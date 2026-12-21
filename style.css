@@ -15,9 +15,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,canvas:focus-visible{ou
 .brand{font-size:21px;font-weight:700;letter-spacing:-1px}
 .brand b{color:#ff9984;margin-left:5px;font-weight:500}
 .brand img{margin-right:8px}
-nav{gap:clamp(14px,calc(6vw - 47px),32px);font-size:14px;font-weight:500;color:#e6e7ea}
+nav{--nav-gap:clamp(14px,calc(6vw - 56px),25px);gap:var(--nav-gap);white-space:nowrap;font-size:14px;font-weight:500;color:#e6e7ea}
 nav a:hover,nav a.active,.textlink:hover,footer a:hover,.cue:hover{color:var(--coral)}
-.ext{border-left:1px solid #ffffff40;padding-left:24px}
+.ext,.related-projects{border-left:1px solid #ffffff40;padding-left:var(--nav-gap)}
+.related-projects{display:flex;align-items:center;gap:min(18px,var(--nav-gap))}
 #menu{display:none}
 #hero,.dark{background:var(--night);color:white}
 #hero{position:relative;isolation:isolate;overflow:hidden;display:grid;place-items:center;min-height:max(735px,100svh);text-align:center}
@@ -115,12 +116,12 @@ footer{padding-bottom:40px}
 #citation pre{margin:28px 0 0;background:white;border:1px solid var(--line);padding:clamp(16px,3vw,36px);border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7;font-size:clamp(13px,1.3vw,16px)}
 #bibtex{font-family:ui-monospace,Menlo,Consolas,monospace}
 #copy-help:not(:empty){margin-top:12px;font-size:15px}
-@media(min-width:981px) and (max-width:1120px){.ext{padding-left:14px}}
 .base{color:#aeb8c4}
 .base{margin-top:60px;padding-top:26px;border-top:1px solid #fff2;font-size:14px}
-@media(max-width:980px){
+@media(max-width:1160px){
 .bar{height:60px}#menu{display:grid;gap:6px;padding:15px 6px}#menu i{background:white;width:23px;height:2px}
-nav{display:none;position:absolute;top:60px;inset-inline:0;background:var(--night);padding:20px 5% 32px;gap:20px;align-items:flex-start}nav.open{display:flex;flex-direction:column;max-height:calc(100dvh - 60px);overflow-y:auto}.ext{border:none;padding-left:0}
+nav{display:none;position:absolute;top:60px;inset-inline:0;background:var(--night);padding:20px 5% 32px;gap:20px;align-items:flex-start}nav.open{display:flex;flex-direction:column;max-height:calc(100dvh - 60px);overflow-y:auto}.ext,.related-projects{border:none;padding-left:0}
+.related-projects{width:100%;gap:22px;flex-wrap:wrap;padding-top:16px;border-top:1px solid #ffffff30}
 }
 @media(max-width:850px){
 .footlinks{justify-content:flex-start}
